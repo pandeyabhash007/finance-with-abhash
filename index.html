@@ -2,7 +2,7 @@
 <html lang="en" data-theme="system">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
     <meta name="description" content="Finance with Abhash - Education Loan, CSIS Subvention, Section 80E Tax Savings, and EMI Calculators for Students.">
     <!-- Inline PWA Manifest Data URI -->
@@ -52,7 +52,7 @@
             --scrollbar-track: #0f172a;
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -79,7 +79,7 @@
         .site-header {
             background-color: var(--header-bg);
             color: var(--header-text);
-            padding: 14px 16px;
+            padding: 12px 16px;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
             width: 100%;
             transition: background-color 0.3s ease;
@@ -92,7 +92,7 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 12px;
         }
 
         .brand-logo {
@@ -101,6 +101,7 @@
             color: var(--header-text);
             text-decoration: none;
             letter-spacing: -0.5px;
+            white-space: nowrap;
         }
 
         .brand-logo span { color: var(--accent); }
@@ -109,7 +110,7 @@
         .header-actions {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
@@ -117,15 +118,16 @@
             background: rgba(255, 255, 255, 0.1);
             color: var(--header-text);
             border: 1px solid var(--border);
-            padding: 6px 10px;
+            padding: 6px 12px;
             border-radius: 20px;
-            font-size: 0.76rem;
+            font-size: 0.78rem;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.2s ease;
             display: inline-flex;
             align-items: center;
             gap: 4px;
+            white-space: nowrap;
         }
 
         .action-btn:hover {
@@ -188,25 +190,30 @@
             gap: 6px;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .tab-nav-container::-webkit-scrollbar {
+            display: none;
         }
 
         .tab-btn {
-            padding: 10px 12px;
+            padding: 10px 14px;
             background: var(--preset-bg);
             color: var(--text-muted);
             border: 1px solid var(--border);
             border-bottom: none;
             border-radius: 8px 8px 0 0;
             font-weight: 700;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             cursor: pointer;
             transition: all 0.2s ease;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
-            flex: 1;
-            min-width: 130px;
+            flex: 1 0 auto;
+            min-width: 110px;
             text-align: center;
             white-space: nowrap;
         }
@@ -234,7 +241,7 @@
             box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.06);
             width: 100%;
             max-width: 1100px;
-            padding: 18px;
+            padding: 20px;
             border: 1px solid var(--border);
             transition: background-color 0.3s ease, border-color 0.3s ease;
         }
@@ -293,7 +300,7 @@
         .form-group { display: flex; flex-direction: column; gap: 4px; width: 100%; }
         .form-group label { font-size: 0.82rem; font-weight: 700; color: var(--text-main); }
 
-        select, input[type="text"], input[type="number"] {
+        select, input[type="text"], input[type="number"], input[type="tel"], input[type="email"] {
             width: 100%;
             max-width: 100%;
             padding: 8px 10px;
@@ -304,13 +311,12 @@
             background: var(--input-bg);
             color: var(--text-main);
             outline: none;
-            min-height: 40px;
+            min-height: 42px;
             text-overflow: ellipsis;
-            white-space: nowrap;
             transition: all 0.2s ease;
         }
 
-        select:focus, input[type="text"]:focus, input[type="number"]:focus {
+        select:focus, input[type="text"]:focus, input[type="number"]:focus, input[type="tel"]:focus, input[type="email"]:focus {
             border-color: var(--accent);
             box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
         }
@@ -381,7 +387,7 @@
             width: 100%;
             border-collapse: collapse;
             font-size: 0.8rem;
-            min-width: 520px;
+            min-width: 480px;
         }
 
         .year-table th {
@@ -400,9 +406,10 @@
         }
 
         .year-table input[type="number"] {
-            min-height: 34px;
+            min-height: 36px;
             padding: 4px 6px;
             font-size: 0.85rem;
+            width: 100%;
         }
 
         .net-loan-val { font-weight: 700; color: var(--text-main); }
@@ -431,7 +438,7 @@
         }
 
         .sync-input-wrap input[type="number"] {
-            width: 55px;
+            width: 60px;
             padding: 2px 4px;
             border: none;
             min-height: auto;
@@ -633,7 +640,7 @@
         }
 
         .amortization-table-wrapper { max-height: 350px; }
-        .amortization-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 450px; }
+        .amortization-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 420px; }
         .amortization-table th { position: sticky; top: 0; background: var(--table-header-bg); color: var(--text-main); padding: 8px; text-align: left; font-weight: 600; z-index: 10; }
         .amortization-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
 
@@ -699,10 +706,6 @@
             gap: 10px;
         }
 
-        @media (max-width: 768px) {
-            .lead-form-grid { grid-template-columns: 1fr; }
-        }
-
         .lead-input {
             padding: 10px 12px;
             background: rgba(255,255,255,0.1);
@@ -722,6 +725,7 @@
             border-radius: 6px;
             cursor: pointer;
             transition: all 0.2s ease;
+            min-height: 42px;
         }
         .lead-submit-btn:hover { background: #7dd3fc; }
 
@@ -790,7 +794,7 @@
 
         .contact-info { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem; }
         .contact-item { display: flex; align-items: center; gap: 6px; color: #94a3b8; }
-        .contact-item a { color: #94a3b8; text-decoration: none; }
+        .contact-item a { color: #94a3b8; text-decoration: none; word-break: break-all; }
         .contact-icon { width: 14px; height: 14px; fill: var(--accent); flex-shrink: 0; }
 
         .social-links { display: flex; gap: 8px; align-items: center; }
@@ -960,23 +964,30 @@
             }
         }
 
-        /* Responsive Breakpoints */
+        /* Responsive Breakpoints & Mobile Enhancements */
         @media (max-width: 820px) {
             .grid { grid-template-columns: 1fr; gap: 16px; }
             .results-section { position: static; }
             .footer-top { grid-template-columns: 1fr 1fr; }
             .scroll-hint { display: block; }
+            .lead-form-grid { grid-template-columns: 1fr; }
         }
 
-        @media (max-width: 580px) {
-            .calculator-card { padding: 12px; border-radius: 10px; }
-            .tab-nav-container { padding: 0 8px; }
-            .tab-btn { padding: 8px; font-size: 0.78rem; }
-            .footer-top { grid-template-columns: 1fr; }
+        @media (max-width: 480px) {
+            .site-header { padding: 10px 12px; }
+            .header-container { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .header-actions { width: 100%; justify-content: flex-start; gap: 6px; }
+            .action-btn { padding: 5px 8px; font-size: 0.74rem; }
+            .calculator-card { padding: 12px; border-radius: 8px; }
+            .calc-header h1 { font-size: 1.1rem; }
+            .tab-nav-container { padding: 0 6px; margin-top: 10px; }
+            .tab-btn { padding: 8px 10px; font-size: 0.75rem; min-width: 95px; }
+            .footer-top { grid-template-columns: 1fr; gap: 16px; }
             .newsletter-form { flex-direction: column; }
             .newsletter-btn { width: 100%; }
-            .footer-bottom { flex-direction: column; align-items: flex-start; }
+            .footer-bottom { flex-direction: column; align-items: flex-start; gap: 4px; }
             .header-tagline { display: none; }
+            .main-stat .value { font-size: 1.4rem; }
         }
     </style>
 </head>
@@ -1525,7 +1536,7 @@
             <details class="faq-accordion">
                 <summary class="faq-summary">1. What documents are needed for Vidya Lakshmi / PM-Vidyalaxmi portal registration?</summary>
                 <div class="faq-body">
-                    To apply via the official <strong>Vidya Lakshmi / PM-Vidyalaxmi portal</strong>, you generally need: KYC documents (Aadhaar & PAN card for student and co-borrower), 10th and 12th mark sheets, entrance exam scorecard (JEE, CUET, etc.), college admission letter with fee structure breakdown, income proof (Itr/salary slips or income certificate from competent authority for CSIS/subvention eligibility), and passport-size photographs.
+                    To apply via the official <strong>Vidya Lakshmi / PM-Vidyalaxmi portal</strong>, you generally need: KYC documents (student & co-borrower identity and address proof), 10th and 12th mark sheets, entrance exam scorecard (JEE, CUET, etc.), college admission letter with fee structure breakdown, income proof (ITR/salary slips or income certificate from competent authority for CSIS/subvention eligibility), and passport-size photographs.
                 </div>
             </details>
 
