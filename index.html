@@ -2,2213 +2,427 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>UT vs ME — AKTU CSE Study Tracker</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>UT vs ME 2.0</title>
+<meta name="claude:search" content="UT vs ME 2.0: a game-style study tracker for AKTU first-semester B.Tech CSE university tests. Fight the UT boss, choose your own daily plan (auto pace, fixed topics, study hours or subject sprints), tick off every syllabus topic, earn XP, badges and streaks, and see radar, pace and heatmap charts.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-  :root {
-    --bg: #0b0b10;
-    --card: #16161d;
-    --text: #ffffff;
-    --mute: #a3a3b2;
-    --line: #2c2c36;
-    --red: #ff3d4a;
-    --cy: #26c6ff;
-    --green: #2ee59d;
-    color-scheme: dark;
-  }
-
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html {
-    scroll-padding-top: env(safe-area-inset-top, 0px);
-  }
-
-  body {
-    margin: 0;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--bg);
-    color: var(--text);
-    font: 15px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    overflow-x: hidden;
-    min-height: 100vh;
-  }
-
-  /* Animated Glowing Background Orbs */
-  .orb {
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(75px);
-    opacity: 0.25;
-    z-index: 0;
-    pointer-events: none;
-  }
-  .o1 {
-    width: 360px;
-    height: 360px;
-    background: var(--red);
-    top: -120px;
-    right: -90px;
-    animation: drift1 14s ease-in-out infinite alternate;
-  }
-  .o2 {
-    width: 300px;
-    height: 300px;
-    background: var(--cy);
-    bottom: -100px;
-    left: -90px;
-    animation: drift2 18s ease-in-out infinite alternate;
-  }
-  @keyframes drift1 {
-    to { transform: translate(-120px, 160px) scale(1.25); }
-  }
-  @keyframes drift2 {
-    to { transform: translate(160px, -120px) scale(1.2); }
-  }
-
-  /* Navigation */
-  nav, #app {
-    position: relative;
-    z-index: 1;
-    max-width: 960px;
-    margin: 0 auto;
-  }
-
-  nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 4%;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .logo {
-    font-weight: 900;
-    font-size: 26px;
-    letter-spacing: 1px;
-    text-decoration: none;
-    display: flex;
-    gap: 7px;
-    align-items: center;
-    cursor: pointer;
-    background: none;
-    border: 0;
-    padding: 0;
-    color: inherit;
-    animation: logoShake 5s infinite;
-  }
-  .logo .u {
-    color: var(--red);
-    text-shadow: 0 0 16px rgba(255, 61, 74, 0.6);
-  }
-  .logo .m {
-    color: var(--cy);
-    text-shadow: 0 0 16px rgba(38, 198, 255, 0.6);
-  }
-  .logo i {
-    font-style: normal;
-    font-size: 11px;
-    background: #fff;
-    color: #000;
-    border-radius: 5px;
-    padding: 2px 6px;
-    transform: rotate(-8deg);
-  }
-  @keyframes logoShake {
-    0%, 90%, 100% { transform: none; }
-    92% { transform: translateX(-3px) skewX(-6deg); }
-    94% { transform: translateX(3px) skewX(6deg); }
-    96% { transform: translateX(-2px); }
-  }
-
-  .tabs {
-    display: flex;
-    background: rgba(255, 255, 255, 0.06);
-    border-radius: 99px;
-    padding: 3px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .tab {
-    background: none;
-    border: 0;
-    color: var(--mute);
-    font: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    padding: 7px 16px;
-    border-radius: 99px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .tab.on {
-    background: #fff;
-    color: #000;
-  }
-
-  /* Views & Layout */
-  .view {
-    animation: fadeIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: none; }
-  }
-
-  .wrap {
-    padding: 16px 4% 48px;
-  }
-  h2.t {
-    font-size: 21px;
-    margin: 0 0 14px;
-  }
-
-  /* Arena Card */
-  .arena {
-    margin: 6px 4% 0;
-    padding: 18px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, #2a0d12, #0d1a24);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-  }
-  .vs {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    font-weight: 900;
-    font-size: 38px;
-    margin-bottom: 14px;
-  }
-  .vs .u { color: var(--red); }
-  .vs .m { color: var(--cy); }
-  .vs i {
-    font-style: normal;
-    font-size: 14px;
-    background: #fff;
-    color: #000;
-    border-radius: 6px;
-    padding: 3px 8px;
-    animation: beat 1.4s infinite;
-  }
-  @keyframes beat {
-    50% { transform: scale(1.18) rotate(-6deg); }
-  }
-
-  .lbl {
-    display: flex;
-    justify-content: space-between;
-    font-size: 13px;
-    color: var(--mute);
-    margin: 10px 0 5px;
-  }
-  .lbl b { color: #fff; }
-
-  .hp {
-    height: 15px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.08);
-    overflow: hidden;
-  }
-  .hp i {
-    display: block;
-    height: 100%;
-    width: 0;
-    border-radius: 99px;
-    transition: width 0.9s cubic-bezier(0.3, 0.8, 0.2, 1);
-  }
-  .hp.b i { background: linear-gradient(90deg, #ff3d4a, #ff8a3c); }
-  .hp.x i { background: linear-gradient(90deg, #26c6ff, #7a8cff); }
-  .hp.t i { background: linear-gradient(90deg, #2ee59d, #26c6ff); }
-
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-top: 16px;
-    text-align: center;
-  }
-  .stat {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    padding: 10px 4px;
-  }
-  .stat b {
-    display: block;
-    font-size: 18px;
-  }
-  .stat small {
-    color: var(--mute);
-    font-size: 11px;
-  }
-
-  .row2 {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    align-items: center;
-    margin-top: 14px;
-  }
-  input[type="date"] {
-    padding: 9px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--line);
-    background: #0b0b10;
-    color: var(--text);
-    font: inherit;
-    color-scheme: dark;
-    min-height: 42px;
-  }
-
-  /* Daily Plan Card */
-  .ms {
-    margin: 16px 4% 0;
-    padding: 16px;
-    border-radius: 16px;
-    background: var(--card);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-  }
-  .ms h3 {
-    margin: 0 0 8px;
-    font-size: 17px;
-  }
-  .ms p {
-    margin: 0 0 10px;
-    color: var(--mute);
-    font-size: 13px;
-  }
-  .big2 {
-    font-size: 28px;
-    font-weight: 900;
-    color: var(--green);
-  }
-  .pill {
-    display: inline-block;
-    border-radius: 99px;
-    padding: 4px 12px;
-    font-weight: 700;
-    font-size: 13px;
-    background: rgba(46, 229, 157, 0.14);
-    color: var(--green);
-    margin: 8px 0 10px;
-  }
-  .pill.bad {
-    background: rgba(255, 61, 74, 0.16);
-    color: #ff6b75;
-  }
-  .pill.up {
-    background: rgba(38, 198, 255, 0.16);
-    color: var(--cy);
-  }
-
-  .pgrid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin: 10px 0 4px;
-  }
-  .pbox {
-    background: rgba(255, 255, 255, 0.04);
-    border-radius: 10px;
-    padding: 10px 8px;
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    text-align: center;
-  }
-  .pbox b {
-    display: block;
-    font-size: 18px;
-    color: #fff;
-  }
-  .pbox small {
-    color: var(--mute);
-    font-size: 11px;
-  }
-
-  .sec {
-    font-size: 13px;
-    color: var(--mute);
-    margin: 14px 0 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-
-  /* Topic Checklist Row */
-  .tp {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    width: 100%;
-    min-height: 48px;
-    padding: 9px 12px;
-    margin-bottom: 6px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.04);
-    color: #fff;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-  }
-  .tp:hover { background: rgba(255, 255, 255, 0.09); }
-  .tp:active { transform: scale(0.99); }
-  .tp b {
-    flex: none;
-    width: 24px;
-    height: 24px;
-    border-radius: 7px;
-    border: 2px solid #666;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    color: transparent;
-    transition: all 0.2s;
-  }
-  .tp.on b {
-    background: var(--c);
-    border-color: var(--c);
-    color: #000;
-  }
-  .tp.on span {
-    color: var(--mute);
-    text-decoration: line-through;
-  }
-  .tp em {
-    font-style: normal;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--c);
-    display: block;
-    margin-bottom: 2px;
-  }
-
-  /* Battlefield Poster Grid */
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 14px;
-  }
-  .poster {
-    aspect-ratio: 3 / 4;
-    border-radius: 16px;
-    background: linear-gradient(160deg, var(--c) -45%, #15151c 62%);
-    position: relative;
-    overflow: hidden;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: flex-start;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    color: #fff;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    animation: fadeIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(var(--i) * 45ms);
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-  .poster::before {
-    content: attr(data-bg);
-    position: absolute;
-    right: -6px;
-    top: -14px;
-    font-size: 92px;
-    font-weight: 900;
-    opacity: 0.13;
-    pointer-events: none;
-  }
-  .poster:hover, .poster:active {
-    transform: translateY(-4px) scale(1.02);
-    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
-  }
-  .poster b {
-    font-size: 20px;
-    font-weight: 900;
-    letter-spacing: 0.3px;
-    position: relative;
-    display: block;
-  }
-  .poster small {
-    color: rgba(255, 255, 255, 0.75);
-    position: relative;
-    font-size: 12px;
-    line-height: 1.25;
-  }
-  .pbar {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 5px;
-    background: var(--c);
-    transition: width 0.8s;
-  }
-
-  /* SVG Progress Rings */
-  .rw {
-    position: relative;
-    display: inline-block;
-    flex: none;
-  }
-  .rw svg {
-    display: block;
-    transform: rotate(-90deg);
-    overflow: visible;
-  }
-  .rw .bg {
-    fill: none;
-    stroke: rgba(255, 255, 255, 0.1);
-  }
-  .rw .fg {
-    fill: none;
-    stroke: var(--c, #ff3d4a);
-    stroke-linecap: round;
-    transition: stroke-dashoffset 0.9s cubic-bezier(0.3, 0.8, 0.2, 1);
-    filter: drop-shadow(0 0 6px var(--c, #ff3d4a));
-  }
-  .cnt {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-  }
-  .cnt small {
-    font-size: 11px;
-    color: var(--mute);
-    font-weight: 400;
-  }
-  .big .cnt { font-size: 38px; }
-  .mini .cnt { font-size: 14px; }
-  .mid .cnt { font-size: 24px; }
-
-  /* Subject & Unit Views */
-  .back {
-    background: none;
-    border: 0;
-    color: var(--mute);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-    padding: 0;
-    min-height: 44px;
-    margin-bottom: 4px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .back:hover { color: #fff; }
-
-  .sh {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 18px;
-  }
-  .sh h2 { margin: 0; color: var(--c); }
-  .sh small { color: var(--mute); }
-
-  .panel {
-    background: var(--card);
-    border-radius: 16px;
-    padding: 20px;
-    display: flex;
-    gap: 24px;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-top: 3px solid var(--c);
-  }
-  .pl {
-    flex: 1;
-    min-width: 250px;
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 8px 0 20px;
-  }
-  .chip {
-    border: 1px solid #555;
-    border-radius: 99px;
-    padding: 7px 16px;
-    min-height: 42px;
-    font: inherit;
-    font-size: 13px;
-    color: var(--mute);
-    background: transparent;
-    cursor: pointer;
-    transition: all 0.2s;
-    text-align: left;
-  }
-  .chip.on {
-    background: var(--c);
-    border-color: var(--c);
-    color: #000;
-    font-weight: 700;
-    box-shadow: 0 0 14px rgba(255, 255, 255, 0.15);
-  }
-  .pop { animation: popAnim 0.35s; }
-  @keyframes popAnim {
-    40% { transform: scale(1.18); }
-  }
-
-  .know {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 8px 0 20px;
-    color: var(--mute);
-  }
-  .know input {
-    flex: 1;
-    accent-color: var(--c);
-    min-width: 0;
-    height: 36px;
-  }
-  .know b {
-    width: 44px;
-    text-align: right;
-    color: #fff;
-  }
-
-  .lab {
-    color: var(--mute);
-    font-size: 13px;
-    display: block;
-  }
-
-  textarea {
-    width: 100%;
-    min-height: 100px;
-    margin-top: 6px;
-    background: #0b0b10;
-    color: #fff;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 12px;
-    font: inherit;
-    resize: vertical;
-  }
-  textarea:focus {
-    outline: 0;
-    border-color: var(--c);
-  }
-
-  button.r {
-    background: none;
-    border: 1px solid var(--line);
-    color: var(--mute);
-    border-radius: 8px;
-    padding: 0 14px;
-    min-height: 44px;
-    font: inherit;
-    cursor: pointer;
-    margin-top: 26px;
-  }
-  button.r:hover {
-    border-color: var(--red);
-    color: #ff6b75;
-  }
-
-  .btn-sm {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #fff;
-    border-radius: 8px;
-    padding: 7px 12px;
-    font: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .btn-sm:hover {
-    background: rgba(255, 255, 255, 0.16);
-  }
-
-  /* Effects & Toast */
-  .cf {
-    position: fixed;
-    left: 50%;
-    top: 40%;
-    width: 9px;
-    height: 14px;
-    z-index: 20;
-    pointer-events: none;
-    animation: boom 1.3s ease-out forwards;
-  }
-  @keyframes boom {
-    to {
-      transform: translate(var(--x), var(--y)) rotate(var(--r));
-      opacity: 0;
-    }
-  }
-
-  .fx {
-    position: fixed;
-    font-weight: 900;
-    z-index: 20;
-    pointer-events: none;
-    animation: floatUp 1s forwards;
-  }
-  @keyframes floatUp {
-    to {
-      transform: translateY(-60px);
-      opacity: 0;
-    }
-  }
-
-  #toast {
-    position: fixed;
-    left: 50%;
-    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-    transform: translate(-50%, 120px);
-    background: #fff;
-    color: #000;
-    font-weight: 800;
-    padding: 12px 22px;
-    border-radius: 99px;
-    z-index: 30;
-    transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
-    white-space: nowrap;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  }
-  #toast.s {
-    transform: translate(-50%, 0);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    * { animation: none !important; transition: none !important; }
-  }
-
-
-  /* Responsive web update: keyboard focus, touch behaviour and compact layouts */
-  :where(button, input, textarea, select, a) {
-    touch-action: manipulation;
-  }
-
-  :where(button, input, textarea, select, a):focus-visible {
-    outline: 2px solid var(--cy);
-    outline-offset: 3px;
-  }
-
-  button, input, textarea {
-    max-width: 100%;
-  }
-
-  img, svg, canvas, video {
-    max-width: 100%;
-  }
-
-  #app, .wrap, .panel, .pl, .arena, .ms {
-    min-width: 0;
-  }
-
-  .tp span, .poster b, .poster small, .sh h2, .lab {
-    overflow-wrap: anywhere;
-  }
-
-  @media (min-width: 701px) {
-    nav, #app { max-width: 1120px; }
-    .tiles { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
-    .wrap { padding-left: 28px; padding-right: 28px; }
-    .arena, .ms { margin-left: 28px; margin-right: 28px; }
-  }
-
-  @media (max-width: 700px) {
-    body { font-size: 14px; }
-    nav { padding: 12px 4%; gap: 8px; }
-    .logo { font-size: 23px; }
-    .tab { padding: 8px 13px; }
-    .wrap { padding: 14px 4% 36px; }
-    .arena { margin: 4px 4% 0; padding: 15px; }
-    .vs { font-size: 32px; gap: 10px; }
-    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .stat { padding: 10px 6px; }
-    .stat b { font-size: 17px; }
-    .row2 { gap: 8px; }
-    .row2 > * { max-width: 100%; }
-    .ms { margin: 14px 4% 0; padding: 14px; }
-    .pgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .pbox { padding: 9px 5px; }
-    .pbox b { font-size: 16px; }
-    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .poster { aspect-ratio: 4 / 5; min-height: 0; padding: 12px; }
-    .poster b { font-size: 17px; }
-    .poster::before { font-size: 76px; }
-    .sh { gap: 12px; align-items: flex-start; }
-    .rw.big { transform: scale(.88); transform-origin: left center; margin-right: -8px; }
-    .panel { padding: 15px; gap: 14px; }
-    .pl { min-width: min(100%, 220px); flex-basis: 100%; }
-    .chips { gap: 7px; margin-bottom: 16px; }
-    .chip { padding: 7px 12px; }
-    button.r { margin-top: 4px; }
-    #toast { max-width: calc(100vw - 28px); white-space: normal; text-align: center; }
-  }
-
-  @media (max-width: 380px) {
-    .logo { font-size: 20px; gap: 5px; }
-    .logo i { font-size: 10px; }
-    .tab { font-size: 12px; padding: 7px 10px; }
-    .vs { font-size: 28px; }
-    .tiles { gap: 8px; }
-    .poster { padding: 10px; border-radius: 13px; }
-    .poster b { font-size: 15px; }
-    .poster small { font-size: 11px; }
-    .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tp { gap: 9px; padding: 9px; }
-    .panel { padding: 12px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html:focus-within { scroll-behavior: auto; }
-    .orb { display: none; }
-  }
-
+:root{--bg:#07070c;--card:#12121a;--text:#fff;--mute:#9b9bb0;--line:#262633;--red:#ff3d4a;--cy:#26c6ff;--gr:#2ee59d;--pu:#a96bff;--c:#ff3d4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:dark}
+*{-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#2a0d1655,transparent),radial-gradient(900px 500px at -10% 110%,#0d243a66,transparent),var(--bg);color:var(--text);font:15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:hidden;min-height:100vh}
+#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+header,#app{position:relative;z-index:1}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 4% 6px}
+.logo{font-weight:900;font-size:25px;letter-spacing:1px;text-decoration:none;display:flex;gap:7px;align-items:center;animation:shake 6s infinite}
+.logo .u{color:var(--red);text-shadow:0 0 16px #ff3d4a99}.logo .m{color:var(--cy);text-shadow:0 0 16px #26c6ff99}
+.logo i{font-style:normal;font-size:10px;background:#fff;color:#000;border-radius:5px;padding:2px 5px;transform:rotate(-8deg)}
+.logo small{font-size:11px;color:var(--mute);font-weight:600;letter-spacing:2px}
+@keyframes shake{0%,92%,100%{transform:none}93%{transform:translateX(-3px) skewX(-6deg)}95%{transform:translateX(3px) skewX(6deg)}97%{transform:translateX(-2px)}}
+.chipx{font-size:12px;font-weight:700;border:1px solid #ffffff22;border-radius:99px;padding:6px 12px;background:#ffffff0d}
+#app{padding-bottom:110px}
+.view{animation:in .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(20px) scale(.985)}to{opacity:1;transform:none}}
+.wrap{padding:10px 4% 20px}
+h2.t{font-size:22px;margin:0 0 6px}
+.h3{font-size:12px;letter-spacing:2px;color:var(--mute);font-weight:700;margin:22px 0 10px;text-transform:uppercase}
+.card{background:linear-gradient(160deg,#ffffff0b,#ffffff04);border:1px solid #ffffff14;border-radius:20px;padding:16px;margin:0 4% 14px;backdrop-filter:blur(8px)}
+/* arena */
+.arena{margin:6px 4% 14px;border-radius:24px;padding:16px 12px 14px;background:linear-gradient(135deg,#2b0c14,#0b1b2c);border:1px solid #ffffff1a;position:relative;overflow:hidden}
+.arena::after{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg at 50% 120%,transparent,#ff3d4a14,transparent 30%);animation:spin 9s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fight{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:4px;position:relative;z-index:1}
+.side{text-align:center}
+.side svg{width:min(118px,28vw);height:auto;overflow:visible}
+.nm{font-weight:900;font-size:17px;margin-top:4px}.sub{font-size:12px;color:var(--mute)}
+.me .nm{color:var(--cy)}.ut .nm{color:var(--red)}
+.vsb{font-style:normal;font-weight:900;font-size:15px;background:#fff;color:#000;border-radius:8px;padding:4px 9px;animation:beat 1.3s infinite;margin-bottom:46px}
+@keyframes beat{50%{transform:scale(1.25) rotate(-8deg)}}
+.float{animation:flt 3.2s ease-in-out infinite}.float.d{animation-delay:-1.6s}
+@keyframes flt{50%{transform:translateY(-8px)}}
+.blink{transform-origin:center;transform-box:fill-box;animation:blk 4s infinite}
+@keyframes blk{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+#boss.hit svg{animation:hit .55s}
+@keyframes hit{0%{transform:none;filter:none}20%{transform:translateX(-10px) rotate(-6deg);filter:brightness(2.4) saturate(2)}45%{transform:translateX(9px) rotate(5deg)}70%{transform:translateX(-4px)}100%{transform:none;filter:none}}
+.xeyes{display:none}#boss.dead .xeyes{display:inline}#boss.dead .eyes{display:none}#boss.dead svg{filter:grayscale(1) brightness(.7);animation:none}
+.bar{height:12px;border-radius:99px;background:#ffffff14;overflow:hidden;margin-top:8px;position:relative}
+.bar i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.2s cubic-bezier(.3,.8,.2,1);position:relative}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffffff55,transparent);transform:translateX(-100%);animation:shine 2.6s infinite}
+@keyframes shine{to{transform:translateX(100%)}}
+.bar.r i{background:linear-gradient(90deg,#ff3d4a,#ff8a3c)}.bar.b i{background:linear-gradient(90deg,#26c6ff,#7a8cff)}.bar.g i{background:linear-gradient(90deg,#2ee59d,#26c6ff)}
+.chips4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 0;position:relative;z-index:1}
+.stat{background:#ffffff0d;border:1px solid #ffffff10;border-radius:14px;padding:10px 2px;text-align:center}.stat b{display:block;font-size:19px}.stat small{color:var(--mute);font-size:10.5px}
+.stamp{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-12deg);border:4px solid #2ee59d;color:#2ee59d;font-weight:900;font-size:22px;padding:4px 12px;border-radius:8px;display:none;z-index:2;background:#000a}
+.dead-s .stamp{display:block;animation:in .6s}
+/* quest */
+.qh{display:flex;gap:16px;align-items:center}
+.qt{font-size:18px;font-weight:800}.qs{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.pill{display:inline-block;border-radius:99px;padding:4px 12px;font-weight:700;font-size:12.5px;background:#2ee59d22;color:#2ee59d}.pill.bad{background:#ff3d4a22;color:#ff6b75}.pill.up{background:#26c6ff22;color:#26c6ff}.pill.dim{background:#ffffff14;color:var(--mute)}
+.tp{display:flex;gap:12px;align-items:center;width:100%;min-height:50px;padding:8px 12px;margin-top:7px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff0d;color:#fff;font:inherit;text-align:left;cursor:pointer;transition:background .2s,transform .15s}
+.tp:active{transform:scale(.98)}.tp:hover{background:#ffffff16}
+.tp b{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid #666;display:flex;align-items:center;justify-content:center;font-size:15px;color:transparent;transition:all .25s}
+.tp.on b{background:var(--c);border-color:var(--c);color:#000;transform:rotate(360deg)}
+.tp.on span{color:var(--mute);text-decoration:line-through}
+.tp em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.5px;color:var(--c);display:block}
+.lnk{display:inline-block;margin-top:12px;color:var(--cy);text-decoration:none;font-weight:700;font-size:14px}
+.cta{display:block;width:100%;border:0;border-radius:16px;padding:0 18px;min-height:54px;font:inherit;font-weight:800;font-size:16px;color:#000;background:linear-gradient(90deg,#ff3d4a,#ff9a3c);cursor:pointer;text-align:center;text-decoration:none;line-height:54px;box-shadow:0 8px 28px #ff3d4a55;animation:pulse 2.2s infinite}
+@keyframes pulse{50%{box-shadow:0 8px 40px #ff3d4aaa}}
+/* posters */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.poster{aspect-ratio:3/4;border-radius:20px;background:linear-gradient(160deg,var(--c) -50%,#14141c 60%);position:relative;overflow:hidden;padding:14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;border:1px solid #ffffff14;color:#fff;font:inherit;text-align:left;cursor:pointer;animation:in .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms);transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0));transition:transform .2s,box-shadow .25s}
+.poster::before{content:attr(data-bg);position:absolute;right:-6px;top:-14px;font-size:96px;font-weight:900;opacity:.13}
+.poster::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),#ffffff26,transparent 55%);opacity:0;transition:opacity .2s}
+.poster:hover{--ty:-6px;box-shadow:0 18px 36px color-mix(in srgb,var(--c) 38%,transparent)}.poster:hover::after{opacity:1}
+.poster b{font-size:21px;font-weight:900;position:relative;display:block}.poster small{color:#ffffffb8;position:relative;font-size:12px;line-height:1.25}
+.segs{position:absolute;left:12px;right:12px;bottom:10px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.segs i{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--p),#ffffff22 var(--p))}
+/* rings */
+.rw{position:relative;display:inline-block;flex:none}
+.rw svg{display:block;transform:rotate(-90deg);overflow:visible}
+.rw .bg{fill:none;stroke:#ffffff1a}
+.rw .fg{fill:none;stroke:var(--c,#ff3d4a);stroke-linecap:round;transition:stroke-dashoffset 1.1s cubic-bezier(.3,.8,.2,1);filter:drop-shadow(0 0 6px var(--c,#ff3d4a))}
+.cnt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;text-align:center}
+.cnt small{font-size:10.5px;color:var(--mute);font-weight:400}
+.big .cnt{font-size:38px}.mini .cnt{font-size:13px}.mid .cnt{font-size:25px}.q .cnt{font-size:22px}
+.back{background:none;border:0;color:var(--mute);font:inherit;cursor:pointer;padding:0;min-height:44px}
+.sh{display:flex;align-items:center;gap:16px;margin:4px 0 18px}.sh h2{margin:0;color:var(--c)}.sh small{color:var(--mute)}
+/* unit */
+.panel{background:var(--card);border-radius:20px;padding:20px;display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start;border:1px solid #ffffff10;border-top:3px solid var(--c)}
+.pl{flex:1;min-width:260px}
+.sec{font-size:13px;color:var(--mute);margin:0 0 4px;display:flex;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 20px}
+.chip{border:1px solid #555;border-radius:99px;padding:0 18px;min-height:46px;font:inherit;color:var(--mute);background:transparent;cursor:pointer;transition:all .2s}
+.chip.on{background:var(--c);border-color:var(--c);color:#000;font-weight:700;box-shadow:0 0 16px color-mix(in srgb,var(--c) 50%,transparent)}
+.pop{animation:pop .35s}@keyframes pop{40%{transform:scale(1.22)}}
+.know{display:flex;align-items:center;gap:10px;margin:8px 0 20px;color:var(--mute)}
+.know input{flex:1;accent-color:var(--c);min-width:0;height:36px}.know b{width:44px;text-align:right;color:#fff}
+.lab{color:var(--mute);font-size:13px;display:block}
+textarea{width:100%;box-sizing:border-box;min-height:90px;margin-top:6px;background:#000;color:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;resize:vertical}
+textarea:focus{outline:0;border-color:var(--c)}
+.ghost{background:#ffffff10;border:1px solid #ffffff22;color:#fff;border-radius:14px;padding:0 16px;min-height:48px;font:inherit;font-weight:700;cursor:pointer;margin-top:14px}
+/* plan page */
+.date{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.date input{padding:10px;border-radius:12px;border:1px solid #ffffff22;background:#000;color:#fff;font:inherit;font-size:17px;color-scheme:dark;min-height:48px}
+.dl{font-size:40px;font-weight:900;line-height:1;color:var(--cy)}.dl small{font-size:12px;color:var(--mute);display:block;font-weight:600}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{border-radius:18px;padding:14px 12px;text-align:left;color:#fff;font:inherit;background:#ffffff08;border:1.5px solid #ffffff18;cursor:pointer;position:relative;transition:all .25s;min-height:112px}
+.mode .ic{font-size:26px}.mode b{display:block;margin:6px 0 2px}.mode small{color:var(--mute);font-size:12px;line-height:1.3;display:block}
+.mode.on{border-color:var(--cy);background:linear-gradient(160deg,#26c6ff22,#a96bff14);box-shadow:0 0 26px #26c6ff44;transform:translateY(-3px)}
+.mode.on::after{content:"✓";position:absolute;right:10px;top:8px;background:var(--cy);color:#000;width:22px;height:22px;border-radius:50%;text-align:center;font-weight:900;line-height:22px;animation:pop .35s}
+.ctl{margin-top:14px}.ctl .rowc{display:flex;justify-content:space-between;font-size:14px}.ctl b{color:var(--cy)}
+.ctl input[type=range]{width:100%;height:38px;accent-color:var(--cy)}
+.hide{display:none!important}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.seg button{min-height:46px;border-radius:12px;border:1.5px solid #ffffff22;background:transparent;color:var(--mute);font:inherit;font-weight:700;cursor:pointer}
+.seg button.on{background:#26c6ff22;border-color:var(--cy);color:#fff}
+.big3{font-size:46px;font-weight:900;line-height:1;background:linear-gradient(90deg,#2ee59d,#26c6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tl{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 6px}
+.tl i{width:14px;height:22px;border-radius:5px;background:#ffffff14;animation:in .5s both;animation-delay:calc(var(--i)*14ms)}
+.tl i.go{background:var(--gr);box-shadow:0 0 8px #2ee59d88}.tl i.sl{background:#2ee59d33}.tl i.rv{background:var(--pu)}.tl i.ex{background:var(--red);width:22px;text-align:center;font-size:12px;line-height:22px}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--mute)}.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--k)}
+/* stats */
+.rad{display:block;margin:0 auto;width:min(100%,330px)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;position:relative;padding-top:6px}
+.bars .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bars .bz{width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(0deg,#26c6ff,#a96bff);height:0;transition:height 1s cubic-bezier(.3,.8,.2,1)}
+.bars .col small{font-size:9.5px;color:var(--mute);margin-top:4px}
+.tline{position:absolute;left:0;right:0;border-top:2px dashed #ff3d4acc}
+.tline em{position:absolute;right:0;top:-18px;font-style:normal;font-size:10px;color:#ff6b75}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:5px}
+.heat i{aspect-ratio:1;border-radius:5px;background:#ffffff0f;animation:in .5s both;animation-delay:calc(var(--i)*10ms)}
+.heat i.l1{background:#2ee59d44}.heat i.l2{background:#2ee59d88}.heat i.l3{background:#2ee59dcc}.heat i.l4{background:#2ee59d;box-shadow:0 0 8px #2ee59d}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kp div{background:#ffffff0a;border-radius:14px;padding:12px 6px;text-align:center}.kp b{display:block;font-size:20px}.kp small{font-size:11px;color:var(--mute)}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.bd{border-radius:16px;padding:12px 6px;text-align:center;background:#ffffff08;border:1px solid #ffffff10;filter:grayscale(1);opacity:.45}
+.bd.on{filter:none;opacity:1;background:linear-gradient(160deg,#ffd23c22,#ff3d4a14);border-color:#ffd23c66;animation:pop .6s}
+.bd span{font-size:28px;display:block}.bd b{font-size:12px;display:block;margin-top:2px}.bd small{font-size:10px;color:var(--mute);line-height:1.2;display:block}
+/* tabs, toast, pomodoro */
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;gap:4px;background:#101018ee;border:1px solid #ffffff1c;border-radius:22px;padding:6px;backdrop-filter:blur(14px);box-shadow:0 10px 40px #000a}
+.tabs a{display:flex;flex-direction:column;align-items:center;min-width:84px;padding:7px 8px;border-radius:16px;color:var(--mute);text-decoration:none;font-size:11px;font-weight:700;transition:all .25s}
+.tabs a.on{background:linear-gradient(135deg,#ff3d4a33,#26c6ff33);color:#fff}
+.tabs a i{font-style:normal;font-size:19px}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-120px);background:#fff;color:#000;font-weight:800;padding:12px 20px;border-radius:99px;z-index:20;transition:transform .45s cubic-bezier(.2,1.4,.4,1);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast.s{transform:translate(-50%,0)}
+#pom{position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:9;background:#101018f2;border:1px solid #26c6ff66;border-radius:99px;padding:6px 8px 6px 14px;display:none;align-items:center;gap:8px;font-weight:800;box-shadow:0 0 20px #26c6ff44}
+#pom button{border:0;width:36px;height:36px;border-radius:50%;background:#ffffff18;color:#fff;font-size:15px;cursor:pointer}
+.cf{position:fixed;left:50%;top:40%;width:9px;height:14px;z-index:30;pointer-events:none;animation:boom 1.4s ease-out forwards}
+@keyframes boom{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.fxt{position:fixed;font-weight:900;z-index:30;pointer-events:none;animation:fl 1.1s forwards;text-shadow:0 0 10px #000}
+@keyframes fl{to{transform:translateY(-70px);opacity:0}}
+button.r{background:none;border:1px solid var(--line);color:var(--mute);border-radius:10px;padding:0 14px;min-height:44px;font:inherit;cursor:pointer;margin:6px 4% 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-  <div class="orb o1"></div>
-  <div class="orb o2"></div>
-
-  <nav>
-    <button type="button" class="logo" id="logoBtn" aria-label="Home">
-      <span class="u">UT</span><i>VS</i><span class="m">ME</span>
-    </button>
-    <div class="tabs" role="tablist" aria-label="Semester">
-      <button type="button" class="tab on" id="t1" data-sem="1">Sem 1</button>
-      <button type="button" class="tab" id="t2" data-sem="2">Sem 2</button>
-    </div>
-  </nav>
-
-  <main id="app"></main>
-  <div id="toast" role="status" aria-live="polite"></div>
-
+<canvas id="fx"></canvas>
+<header><a class="logo" href="#"><span class="u">UT</span><i>VS</i><span class="m">ME</span><small>2.0</small></a><span class="chipx" id="lvchip"></span></header>
+<div id="app"></div>
+<div id="pom"><span id="pomt">25:00</span><button data-act="pompause" aria-label="Pause or resume">⏯</button><button data-act="pomstop" aria-label="Stop">✕</button></div>
+<div id="toast"></div>
+<nav class="tabs"><a href="#" data-tab="home"><i>⚔️</i>Arena</a><a href="#plan" data-tab="plan"><i>📅</i>Plan</a><a href="#stats" data-tab="stats"><i>📊</i>Stats</a></nav>
 <script>
-(function () {
-  "use strict";
-
-  // Shared 5-unit syllabus definitions for alternating Sem 1 / Sem 2 courses
-  const U_EE = [
-    ["Basic Electrical Quantities & DC Circuits", [
-      "Electric charge, current, voltage, EMF, resistance",
-      "Ohm's law",
-      "Resistors in series and parallel",
-      "Voltage divider and current divider",
-      "Power and energy in a DC circuit",
-      "Kirchhoff's Voltage Law (KVL) and Kirchhoff's Current Law (KCL)",
-      "Simple mesh and nodal analysis",
-      "Thevenin's theorem (concept and simple problem)"
-    ]],
-    ["AC Circuits", [
-      "Generation of AC voltage",
-      "Sinusoidal waveform: peak, RMS, average values, form factor",
-      "Phasor representation (simple)",
-      "AC through pure R, pure L, pure C",
-      "Series RL and RC circuits; impedance",
-      "Active (P), reactive (Q), and apparent power (S)",
-      "Power factor (PF) and PF improvement using capacitors",
-      "Measurement of power in single-phase AC circuit using wattmeter"
-    ]],
-    ["Three-Phase Systems", [
-      "Advantages of three-phase supply over single-phase",
-      "Generation of balanced three-phase voltage",
-      "Star (Y) and Delta (Δ) connections",
-      "Phase and line voltages and currents",
-      "Power in balanced three-phase circuits",
-      "Two-wattmeter method for power measurement",
-      "Concept of neutral wire"
-    ]],
-    ["Magnetic Circuits & Transformers", [
-      "Magnetic flux, flux density, MMF, reluctance",
-      "Simple series magnetic circuit",
-      "Faraday's law of electromagnetic induction",
-      "Self-inductance and mutual inductance",
-      "Principle of operation of single-phase transformer",
-      "EMF equation of transformer",
-      "Ideal transformer: voltage, current, turns ratio",
-      "Basic equivalent circuit, core & copper losses, efficiency"
-    ]],
-    ["Electrical Machines & Emerging Systems", [
-      "DC motor: principle, back EMF, torque, speed control concept",
-      "Types of DC motors and their applications",
-      "BLDC motor: basic concept and applications",
-      "Three-phase induction motor: rotating magnetic field, slip, torque & applications",
-      "Solar photovoltaic (PV) system: single diode model, I-V & P-V characteristics",
-      "Electrical safety in laboratory"
-    ]]
-  ];
-
-  const U_EC = [
-    ["Diodes and Power Supply Circuits", [
-      "p-n junction: depletion layer, forward and reverse bias",
-      "Ideal diode vs real diode; V-I characteristics",
-      "Diode as a switch",
-      "Half-wave and full-wave bridge rectifier; filter capacitor",
-      "Zener diode: Zener breakdown, voltage regulator circuit",
-      "LED working and current-limiting resistor",
-      "Applications: USB charger rectifier, 5V/3.3V regulated supply, LED indicators"
-    ]],
-    ["Transistors as Switches and Amplifiers", [
-      "BJT: construction, V-I characteristics, NPN and PNP",
-      "Three regions of operation: cut-off, active, saturation",
-      "BJT as a switch (driving relay, buzzer, motor)",
-      "BJT as a common-emitter amplifier (concept and gain)",
-      "Introduction to FETs; N-channel MOSFET & gate-source voltage",
-      "MOSFET as a switch; why MOSFET is preferred in digital ICs & power electronics",
-      "Applications: relay driver, PWM motor speed control, class-A audio amplifier"
-    ]],
-    ["Operational Amplifier (Op-Amp)", [
-      "Ideal op-amp characteristics (infinite gain, infinite Rin, zero Rout)",
-      "Practical characteristics of 741 IC",
-      "Inverting amplifier: circuit and voltage gain formula",
-      "Non-inverting amplifier: circuit and gain formula",
-      "Voltage follower (buffer) and summing amplifier",
-      "Comparator: op-amp as comparator and threshold detection",
-      "Applications: sensor signal conditioning, audio amp, night lamp, ECG/EEG front-end"
-    ]],
-    ["Digital Electronics Basics", [
-      "Number systems: binary, decimal, hexadecimal conversions",
-      "Logic levels (HIGH/LOW, 0/1) & basic gates (AND, OR, NOT, NAND, NOR, XOR)",
-      "Boolean algebra: basic laws and De Morgan's theorems",
-      "Karnaugh map (K-map) up to 4 variables",
-      "Half adder and full adder (truth table and logic diagram)",
-      "Multiplexer concept; SR and D flip-flops (concept only)",
-      "Applications: CPU ALU binary addition, MUX routing, microcontroller I/O, PLA/PLD basics"
-    ]],
-    ["Electronic Systems & Emerging Applications", [
-      "Microcontroller overview: GPIO pins, PWM concept",
-      "ADC types: digital ramp type and flash type ADC",
-      "Communication interfaces: UART, SPI, I2C (functional overview)",
-      "Sensors and signal chain: sensor → op-amp conditioning → ADC → MCU",
-      "Wireless communication basics: Bluetooth, Wi-Fi, Zigbee",
-      "Power management: LDO regulator, DC-DC converter (concept)",
-      "Applications: IoT weather station, smart home node, wearable health, EV BMS"
-    ]]
-  ];
-
-  const U_PHY = [
-    ["Fundamentals of Quantum Mechanics", [
-      "Inadequacy of classical mechanics",
-      "de-Broglie concept of matter waves",
-      "Davisson and Germer experiment",
-      "Wave packet, phase velocity, and group velocity",
-      "Heisenberg's uncertainty principle and its applications",
-      "Time-dependent and time-independent Schrödinger wave equations",
-      "Particle confined in a 1D box",
-      "Wave function and its physical interpretation"
-    ]],
-    ["Quantum Theory of Solids", [
-      "Free electron theory",
-      "Fermi-Dirac distribution",
-      "Energy bands in solids and band gap",
-      "Conductors, semiconductors, and insulators",
-      "Effective mass and density of states",
-      "Intrinsic and extrinsic semiconductors",
-      "Conductivity of semiconductors and Fermi level"
-    ]],
-    ["Quantum Computing and Communication", [
-      "Quantum computation and quantum states",
-      "Quantum superposition, entanglement, and decoherence",
-      "Quantum bits (qubits) & physical realization (solid-state, photonic)",
-      "Basics of quantum gates: single-qubit and multi-qubit gates",
-      "Quantum cryptography and Quantum Key Distribution (QKD)"
-    ]],
-    ["Photonics", [
-      "Optical fiber: fundamental idea, acceptance angle, acceptance cone",
-      "Numerical aperture (NA) and principle of light propagation",
-      "Attenuation and attenuation coefficient in optical fiber",
-      "Laser: absorption, spontaneous and stimulated emission",
-      "Principle of laser operation and Einstein's coefficients",
-      "Ruby laser, He-Ne laser, and laser applications"
-    ]],
-    ["Superconductors & Nano-materials", [
-      "Temperature dependence of resistivity and critical field",
-      "Meissner effect; Type I and Type II superconductors",
-      "Persistent current, high-temperature superconductors & applications",
-      "Introduction and properties of nano-materials",
-      "Basic concept of quantum dots, quantum wires, and quantum well",
-      "Applications of nano-materials"
-    ]]
-  ];
-
-  const U_CHEM = [
-    ["Chemistry of Hardware Materials", [
-      "Materials used in computers and electronic devices",
-      "Semiconductors and conductors; silicon and its properties",
-      "Basic concepts of doping",
-      "Printed circuit board (PCB) materials & soldering materials",
-      "Insulating and dielectric materials",
-      "Reliability and corrosion of electronic components"
-    ]],
-    ["Energy Storage and Power Chemistry", [
-      "Fundamentals of electrochemistry",
-      "Primary and secondary batteries",
-      "Lithium-ion batteries: working & applications in laptops, mobiles, EVs",
-      "Battery safety and charging principles",
-      "Supercapacitors and fuel cells",
-      "Energy harvesting materials and wireless charging technologies"
-    ]],
-    ["Sensors and Chemical Detection", [
-      "Principles of chemical sensing",
-      "Electrochemical sensors (amperometric, potentiometric)",
-      "Gas sensors (metal oxide, optical, MEMS-based)",
-      "Biosensors (enzyme, immunosensor, DNA sensor)",
-      "RFID tag chemistry",
-      "Chemical detection in environmental monitoring & electronic nose (e-nose)"
-    ]],
-    ["Nanomaterials & Functional Materials", [
-      "Introduction to nanotechnology",
-      "Carbon nanotubes (CNTs), graphene, and quantum dots",
-      "Smart coatings: self-cleaning and hydrophobic surfaces",
-      "Photochromic and thermochromic materials",
-      "Shape-memory polymers",
-      "Applications in flexible electronics and smart devices"
-    ]],
-    ["Green Chemistry & E-waste Management", [
-      "Principles of green chemistry",
-      "Environmentally friendly and biodegradable electronic materials",
-      "E-waste generation, hazards, and recycling",
-      "Recovery of valuable metals from e-waste",
-      "RoHS and WEEE directives",
-      "Sustainable manufacturing and circular economy in electronics"
-    ]]
-  ];
-
-  const U_IKS = [
-    ["Foundations of the Indian Knowledge System", [
-      "Definition, scope, characteristics, and significance of IKS",
-      "IKS vision of NEP 2020",
-      "Fourteen (Chaturdasha) Vidyasthanas: 4 Vedas, 4 Upavedas, 6 Vedangas",
-      "Schools of Indian Philosophy: Orthodox and Heterodox schools",
-      "Oral and written knowledge systems; knowledge validation (pramanas)",
-      "Case study: relevance of IKS for a present-day engineer"
-    ]],
-    ["Indian Mathematics, Astronomy & Scientific Thinking", [
-      "Decimal place-value system, zero, and infinity",
-      "Bhutasankhya and Katapayadi numeration (with encoding numerical)",
-      "Pingala's Chandahshastra and binary representation",
-      "Sulbasutras",
-      "Contributions of Aryabhata, Brahmagupta, Bhaskara, and Kerala School",
-      "Indian astronomy and the Panchanga"
-    ]],
-    ["Engineering, Technology & Material Sciences", [
-      "Metallurgy: Wootz steel, zinc distillation, and Delhi Iron Pillar",
-      "Town planning and architecture: Harappan, Vastu, and Shilpa Shastra",
-      "Water management: stepwells, tanks, and irrigation",
-      "Textile engineering",
-      "Case study: materials-science analysis of Iron Pillar / Stupa architecture"
-    ]],
-    ["Health, Wellness, Environment & Governance", [
-      "Ayurveda (Charaka and Sushruta) and Tridosha",
-      "Yoga (Patanjali's Ashtanga) and wellness",
-      "Environment and sustainability in Indian thought",
-      "Governance and management: Kautilya's Arthashastra",
-      "Ethics from the Bhagavad Gita",
-      "Case study: Yoga / Arthashastra / Gita learnings"
-    ]],
-    ["Contemporary Relevance, AI & Applications", [
-      "Digital preservation (CSIR-TKDL, IKS Division) and IPR",
-      "Sanskrit and computational linguistics: Panini's Ashtadhyayi",
-      "NLP and AI for ancient texts",
-      "IKS-inspired sustainable engineering and innovation",
-      "Case study: AI/NLP applied to a Sanskrit corpus"
-    ]]
-  ];
-
-  const U_COMM = [
-    ["Professional Communication & Workplace Readiness", [
-      "Communication fundamentals: definition, process, barriers, 7 C's",
-      "Business correspondence: emails, notices, agenda, minutes of meeting, reports, proposals",
-      "Résumé, CV, and cover letter writing",
-      "Interview skills, professional networking & branding (LinkedIn, X, ATS score)",
-      "Digital communication etiquette: online presence and virtual meetings"
-    ]],
-    ["Grammar & Vocabulary for Technical Writing", [
-      "Parts of speech and sentence structure",
-      "Common grammatical errors, subject-verb agreement, tenses, articles",
-      "Technical vocabulary, word formation, and precision in language",
-      "Tone, style, and clarity in technical English",
-      "Editing and proofreading techniques for technical writing"
-    ]],
-    ["Public Speaking, Presentation & AI Communication", [
-      "Public speaking modes, verbal & non-verbal communication",
-      "Natyashastra non-verbal cues: Angika, Vachika, Sattvika Abhinaya",
-      "Presentation planning, data visualization, slide design & elevator pitch",
-      "AI tools for presentation design, speech practice & effective prompting",
-      "Ethical use of AI in communication"
-    ]],
-    ["Emotional Intelligence & Critical Thinking", [
-      "Emotional intelligence via Bhagavad Gita: self-awareness, self-regulation, empathy, balance",
-      "Critical thinking via Indian logical traditions: Nyaya (reasoning) & Viveka (judgment)",
-      "Value-based decision making and ethical problem solving",
-      "Reflective thinking in professional contexts"
-    ]],
-    ["Leadership, Well-being & Mindful Communication", [
-      "Leadership definition, types, active listening, constructive feedback, teamwork",
-      "Mental health, stress management, and work-life balance",
-      "Yogic communication: Yama (Ahimsa, Satya, Asteya, Brahmacharya, Aparigraha)",
-      "Yogic growth: Niyama (Shaucha, Santosha, Tapas, Svadhyaya, Ishvara Pranidhana)",
-      "Panchatantra leadership stories: Lion & Rabbit, Iron Balance, Two Fish & Frog, Merchant & Servant"
-    ]]
-  ];
-
-  const U_AI = [
-    ["Introduction to Artificial Intelligence", [
-      "Definition, scope, and history of AI (Alan Turing to ChatGPT)",
-      "Types of AI: Narrow AI, General AI, Super AI",
-      "AI vs Machine Learning vs Deep Learning",
-      "How machines learn: data, patterns, and predictions",
-      "Everyday AI tools (Maps, Spotify, Netflix, Photos, voice assistants)",
-      "Machine learning paradigms: supervised, unsupervised, reinforcement learning",
-      "Data, data visualization, and data pre-processing"
-    ]],
-    ["Core AI Concepts", [
-      "Classification: K-Nearest Neighbors (KNN) and Naive Bayes",
-      "Clustering: K-Means clustering",
-      "Evaluation metrics: accuracy, precision, recall, F1 score, MAE",
-      "Neural networks: neurons, layers, and weights",
-      "Deep learning: depth, GPUs, Convolutional Neural Networks (CNN)",
-      "Computer vision & Natural Language Processing (NLP) concepts"
-    ]],
-    ["Generative AI and Large Language Models", [
-      "What is Generative AI (text, image, code, audio, video)",
-      "Large Language Models (LLMs): concept and training overview",
-      "Popular LLMs: ChatGPT, Gemini, Claude, Llama",
-      "Tokens, context window, and temperature",
-      "Multimodal AI & AI image generation (Stable Diffusion, Midjourney, DALL-E)",
-      "LLM limitations: hallucination, knowledge cutoff, bias",
-      "Responsible use: academic integrity, plagiarism, AI disclosure"
-    ]],
-    ["AI Applications Across Engineering Domains", [
-      "AI in Civil & Mechanical Engineering (structural health, predictive maintenance, robotics)",
-      "AI in Electrical & Electronics (smart grids, fault detection, VLSI)",
-      "AI in CSE (code generation, cybersecurity, NL interfaces)",
-      "AI in Biotech & Healthcare (drug discovery, medical imaging, genomics)",
-      "AI in Agriculture, Chemical & Textile Engineering",
-      "Ethical concerns: bias, data privacy, job displacement, responsible AI"
-    ]],
-    ["Prompt Engineering", [
-      "What a prompt is and why prompt quality matters",
-      "Principles of good prompting: clarity, context, specificity, role, format",
-      "Prompting techniques: zero-shot, few-shot, chain-of-thought, role prompting",
-      "Task-specific prompts: summarization, explanation, code, reports, translation",
-      "Domain-specific prompting for engineering problems",
-      "AI tools for engineers: Copilot, Grammarly, Consensus, Wolfram Alpha, Canva/Notion AI"
-    ]]
-  ];
-
-  const U_ME = [
-    ["Engineering Mechanics & Strength of Materials", [
-      "Types of forces and their effects",
-      "Concept of stress and strain",
-      "Beams and types of loads (point load, UDL)",
-      "Engineering materials: metals, polymers, ceramics, composites (properties & uses)",
-      "Applications: laptop/server frame, tower antenna load, robot arm, EV chassis"
-    ]],
-    ["Thermodynamics & Heat Transfer Basics", [
-      "System and surroundings",
-      "Laws of thermodynamics",
-      "Modes of heat transfer: conduction, convection, radiation",
-      "Applications: CPU cooling fan & heat sink, server room AC, EV battery thermal management"
-    ]],
-    ["Machine Elements & Power Transmission", [
-      "Fasteners: bolts, screws, keys (types and uses)",
-      "Shafts and couplings: rigid and flexible",
-      "Bearings: ball bearing and roller bearing",
-      "Belts and chains",
-      "Applications: robotic joint gear train, 3D printer belt drive, drone motor bearings"
-    ]],
-    ["Manufacturing Processes", [
-      "Casting and forming processes",
-      "Machining operations: drilling, milling, grinding",
-      "Joining processes: soldering and brazing",
-      "Additive manufacturing: 3D printing & CNC machining concepts",
-      "Applications: 3D-printed drone frame, cast aluminium heat sink, welded server rack"
-    ]],
-    ["Mechatronics, Robotics & Emerging Systems", [
-      "Introduction to mechatronics",
-      "Actuators: DC motor, stepper motor, servo motor, hydraulic & pneumatic",
-      "Introduction to robotics: Cartesian, SCARA, articulated robots",
-      "Drones: airframe, propulsion, flight controller concept",
-      "Industry 4.0 concepts"
-    ]]
-  ];
-
-  const U_ENV = [
-    ["Environment and Ecosystems", [
-      "Environment definition & components (atmosphere, hydrosphere, lithosphere, biosphere)",
-      "Ecosystem structure and function",
-      "Food chain, food web, and energy flow (basic concept)",
-      "Biodiversity: meaning, importance, threats, and need for conservation"
-    ]],
-    ["Natural Resources and Conservation", [
-      "Renewable and non-renewable resources",
-      "Water resources: scarcity and conservation; rainwater harvesting",
-      "Forest, land, and energy resources (brief)",
-      "Over-exploitation of resources",
-      "The 3 R's: Reduce, Reuse, Recycle"
-    ]],
-    ["Environmental Pollution", [
-      "Air pollution: causes, effects, and basic control",
-      "Water pollution: sources, effects, and prevention",
-      "Soil pollution and noise pollution",
-      "Solid waste management: segregation, composting, recycling",
-      "E-waste and plastic waste awareness"
-    ]],
-    ["Climate Change & Sustainable Development", [
-      "Global warming and greenhouse effect",
-      "Climate change: causes and impacts",
-      "Carbon footprint: concept and how to reduce it",
-      "Sustainable development definition & 17 UN Sustainable Development Goals (SDGs)",
-      "Renewable energy awareness: solar, wind, biomass"
-    ]],
-    ["Environmental Protection, Law & Role of Engineers", [
-      "Environmental protection measures",
-      "Overview of Indian environmental laws: Environment Protection Act, Water Act, Air Act",
-      "Role of individuals, society, and technology in protection",
-      "Green campus and green buildings concept",
-      "Role of engineers in sustainable design, clean tech, and environmental ethics"
-    ]]
-  ];
-
-  const ALL_DATA = {
-    "1": [
-      {
-        c: "ACS101",
-        n: "Engineering Programming Languages",
-        u: [
-          ["Programming Basics (C)", [
-            "Structure of a C program; compilation and execution",
-            "Data types, variables, constants",
-            "Operators (arithmetic, relational, logical)",
-            "Input/output: scanf and printf",
-            "Type conversion and simple expressions",
-            "Tutorial: Name/branch, add two numbers, area of rectangle",
-            "Tutorial: Swap two numbers, even/odd, simple calculator using if-else"
-          ]],
-          ["Decision Making & Control Flow (C)", [
-            "Control statements (if-else, switch-case)",
-            "Loops: for, while, do-while",
-            "break and continue statements",
-            "Functions: definition, call, return, call by value",
-            "Recursion: factorial and Fibonacci",
-            "Tutorial: Largest of 3 numbers, grade calculator, day name using switch",
-            "Tutorial: Multiplication table, sum of N natural numbers, count digits",
-            "Tutorial: Primes 1-50, Fibonacci 10 terms, reverse number",
-            "Tutorial: Function factorial, palindrome, GCD; recursive factorial/Fibonacci/digit sum"
-          ]],
-          ["Advanced Programming Concepts (C)", [
-            "1D array: declaration, input, output, traversal",
-            "Array operations: max, min, sum, average",
-            "Strings in C: gets/puts, strlen, strcpy, strcmp",
-            "Pointer concept: address and pointer variable",
-            "Structures in C",
-            "File handling in C",
-            "Tutorial: Array max/min, average, linear search, reverse 5 numbers",
-            "Tutorial: Count vowels, reverse string, palindrome string, length/copy/concat"
-          ]],
-          ["Python Introduction", [
-            "Why Python and where it is used (AI, Data Science, Web, Automation)",
-            "Python basics: variables, data types, print, input, operators",
-            "Python control flow: if/else, for loop, while loop",
-            "Python functions: def, return, default arguments",
-            "Tutorial: Hello World, BMI calculator, °C/°F converter, C vs Python comparison",
-            "Tutorial: Grade calculator, Fibonacci loop, function calculator in Python"
-          ]],
-          ["Python Data Structures & Emerging Applications", [
-            "Python list, tuple, dictionary, set (basic operations)",
-            "File handling: read/write text file, read a CSV",
-            "Introduction to NumPy: array, mean, simple arithmetic",
-            "Introduction to Matplotlib: plot a simple line graph",
-            "Mini-demo: IoT sensor simulation",
-            "Tutorial: Student marks list/dict, word frequency, text/CSV file I/O, NumPy & Matplotlib demo"
-          ]]
-        ]
-      },
-      { c: "AEE101A", n: "Fundamentals of Electrical Engineering", u: U_EE },
-      {
-        c: "AAS103D",
-        n: "Calculus and Linear Algebra",
-        u: [
-          ["Calculus", [
-            "Limits, continuity, and differentiability for functions of two variables",
-            "Partial derivatives",
-            "Composite functions and total derivative",
-            "Euler's Theorem for homogeneous functions",
-            "Change of variables & Taylor expansion for two variables",
-            "Jacobians and properties of Jacobian (without proof)",
-            "Maxima and minima for a function of several variables",
-            "Lagrange's method of multipliers",
-            "Approximation of errors (AI/ML optimization & cloud applications)"
-          ]],
-          ["Multiple Integrals", [
-            "Evaluation of double and triple integrals",
-            "Change of order of integration",
-            "Change of variable in double integrals",
-            "Beta and Gamma functions & their properties",
-            "Dirichlet's integral",
-            "Area and volume using double and triple integrals"
-          ]],
-          ["Vector Calculus", [
-            "Scalar and vector point functions",
-            "Gradient of a scalar field & directional derivatives",
-            "Divergence and curl of a vector function",
-            "Solenoidal and irrotational vectors",
-            "Integration of vectors",
-            "Stokes' theorem (without proof)",
-            "Gauss divergence theorem (without proof)"
-          ]],
-          ["Matrices", [
-            "Introduction to matrices & complex matrices (Hermitian, Skew-Hermitian, Unitary)",
-            "Elementary transformations & inverse by E-transformation",
-            "Rank of a matrix by Echelon form",
-            "System of linear equations: Gauss Elimination (direct method)",
-            "System of linear equations: Gauss-Seidel (iterative method)",
-            "Eigenvalues and eigenvectors",
-            "Similarity transformation, diagonalization, stability interpretation (PCA/graphics)"
-          ]],
-          ["Introduction to Vector Space", [
-            "Definition of field and vector space",
-            "Basic properties of vector spaces",
-            "Subspaces",
-            "Linear dependence and independence of vectors",
-            "Basis and dimension",
-            "Applications: data modeling, compression, signal representation, noise reduction"
-          ]]
-        ]
-      },
-      { c: "AAS101E", n: "Quantum Physics and Applications", u: U_PHY },
-      { c: "AAS104", n: "Introduction to Indian Knowledge System", u: U_IKS },
-      { c: "AAI101", n: "Introduction to AI & Prompt Engineering", u: U_AI },
-      { c: "AEC101A", n: "Fundamentals of Electronics Engineering", u: U_EC },
-      { c: "AAS102D", n: "Applied Chemistry for Smart Systems", u: U_CHEM },
-      { c: "AAS105", n: "Professional Communication & Technical Writing", u: U_COMM },
-      { c: "AME101A", n: "Fundamentals of Mechanical Engineering", u: U_ME },
-      { c: "AAC101", n: "Environment & Sustainability", u: U_ENV }
-    ],
-    "2": [
-      {
-        c: "AAS203D",
-        n: "Numerical Methods",
-        u: [
-          ["Differential Equations", [
-            "Linear differential equation of nth order with constant coefficients",
-            "Cauchy-Euler equation",
-            "Second-order linear ODE with variable coefficients: Variation of Parameters",
-            "Change of independent variable method",
-            "Normal form method",
-            "Applications in cloud computing, computer networks, and cyber security"
-          ]],
-          ["Complex Analysis", [
-            "Functions of complex variables: limit, continuity, differentiability",
-            "Analytic functions & Cauchy-Riemann equations (Cartesian & Polar)",
-            "Harmonic functions & Milne-Thomson method",
-            "Complex integrals, Cauchy's Integral Theorem & Cauchy Integral Formula",
-            "Taylor's series and Laurent's series",
-            "Singularities, residue of a function & Cauchy Residue Theorem",
-            "Evaluation of real definite integrals"
-          ]],
-          ["Laplace Transform", [
-            "Definition, existence conditions, and linearity property",
-            "Laplace transform of standard functions",
-            "First and Second Shifting theorems & Change of Scale property",
-            "Laplace transform of derivatives and integrals",
-            "Periodic functions and Unit Step function",
-            "Inverse Laplace transform & Partial Fraction method",
-            "Convolution theorem & solving ODEs using Laplace transform"
-          ]],
-          ["Fourier Series & Fourier Transform", [
-            "Periodic, even, and odd functions; Dirichlet's conditions",
-            "Fourier series expansion in interval (c, c+2l) & change of interval",
-            "Half-range sine and cosine series & Parseval's identity",
-            "Fourier Integral theorem, Fourier transform & Inverse Fourier transform",
-            "Finite Fourier Sine and Cosine transforms",
-            "Applications: computer graphics, image compression, ML feature extraction"
-          ]],
-          ["Applied Linear Algebra", [
-            "Eigenvalue Decomposition (EVD) and Singular Value Decomposition (SVD)",
-            "Matrix factorization: LU Decomposition (Doolittle method)",
-            "QR Decomposition",
-            "Linear transformation & its matrix representation",
-            "Kernel and Range of a linear transformation",
-            "Introduction to inner product space & norm of a vector"
-          ]]
-        ]
-      },
-      {
-        c: "ACS201",
-        n: "Essentials of Data Structures",
-        u: [
-          ["Introduction and Arrays", [
-            "Data structure definition, need, and classification (linear/non-linear, static/dynamic)",
-            "Algorithm efficiency: Big O notation - O(1), O(n), O(log n), O(n²)",
-            "1D array insert, delete, search, and traverse in C/Python",
-            "2D array matrix addition and transpose",
-            "Practice: Trace insert/delete on array; code max/min/avg, even/odd, remove duplicates"
-          ]],
-          ["Linked List", [
-            "Node structure (data + pointer); why linked list over array",
-            "Singly linked list: insert (head, tail, position), delete, traverse",
-            "Doubly linked list: concept and structure",
-            "Circular linked list: concept (playlists, Python deque, LRU cache)",
-            "Practice: Trace head insert & node deletion; code singly linked list insert/delete/print"
-          ]],
-          ["Stack and Queue", [
-            "Stack: LIFO principle, push, pop, peek; array implementation in C/Python",
-            "Stack applications: balanced parentheses check, function call stack, Polish notation",
-            "Queue: FIFO principle, enqueue, dequeue; array implementation in C/Python",
-            "Queue applications: print spooler, CPU/task scheduling queue",
-            "Practice: Trace stack/queue operations & bracket balance check; code stack, queue & bracket checker"
-          ]],
-          ["Searching and Sorting", [
-            "Linear search and binary search: working and efficiency comparison",
-            "Bubble sort and insertion sort: trace and C/Python implementation",
-            "Quick sort and selection sort: trace and C/Python implementation",
-            "Merge sort: concept and trace",
-            "Python built-in sort() and sorted() (Timsort)",
-            "Practice: Trace binary search, bubble sort, insertion sort; code search & sort variants"
-          ]],
-          ["Trees and Graphs (Concept Level)", [
-            "Binary tree terminology (root, leaf, height, level) and properties",
-            "Binary Search Tree (BST): insert, search, inorder & preorder traversal trace",
-            "Graph terminology (vertex, edge, directed/undirected) & adjacency list representation",
-            "BFS and DFS traversal trace on a small graph (5-6 nodes)",
-            "Practice: Draw & traverse BST; code Python BST inorder, dict adjacency list & BFS"
-          ]]
-        ]
-      },
-      { c: "AAS202D", n: "Applied Chemistry for Smart Systems", u: U_CHEM },
-      { c: "AEC201A", n: "Fundamentals of Electronics Engineering", u: U_EC },
-      { c: "AAS205", n: "Professional Communication & Technical Writing", u: U_COMM },
-      { c: "AME201A", n: "Fundamentals of Mechanical Engineering", u: U_ME },
-      { c: "AAS201E", n: "Quantum Physics and Applications", u: U_PHY },
-      { c: "AEE201A", n: "Fundamentals of Electrical Engineering", u: U_EE },
-      { c: "AAS204", n: "Introduction to Indian Knowledge System", u: U_IKS },
-      { c: "AAI201", n: "Introduction to AI & Prompt Engineering", u: U_AI },
-      { c: "AAC201", n: "Environment & Sustainability", u: U_ENV }
-    ]
-  };
-
-  const COLORS = [
-    "#ff3d4a", "#ffb020", "#2ee59d", "#26c6ff", "#a96bff", "#ff5fa8",
-    "#00e5a8", "#ff7b54", "#5ce1e6", "#c77dff", "#ffd166"
-  ];
-  const STEPS = [
-    ["start", "Started"],
-    ["lec", "Lecture"],
-    ["notes", "Notes"],
-    ["prac", "Practice"],
-    ["pyq", "PYQ"]
-  ];
-  const TITLES = ["Rookie", "Grinder", "Scholar", "Ranker", "Topper", "Legend"];
-  const DEFAULT_HID = {
-    "1": ["AEC101A", "AAS102D", "AAS105", "AME101A", "AAC101"],
-    "2": ["AAS201E", "AEE201A", "AAS204", "AAI201", "AAC201"]
-  };
-  const STORAGE_KEY = "ut-vs-me-aktu-2026";
-
-  // Precompute topic counts per unit key
-  const NT = {};
-  ["1", "2"].forEach(function (sm) {
-    ALL_DATA[sm].forEach(function (subj) {
-      subj.u.forEach(function (unitArr, idx) {
-        NT[subj.c + "-" + (idx + 1)] = unitArr[1].length;
-      });
-    });
-  });
-
-  // App State
-  let sem = "1";
-  let st = {};
-  let exam = { "1": "", "2": "" };
-  let days = [];
-  let log = {};
-  let plan = { "1": null, "2": null };
-  let hid = { "1": DEFAULT_HID["1"].slice(), "2": DEFAULT_HID["2"].slice() };
-  let editMode = false;
-  let curUnit = null;
-
-  function loadState() {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const d = JSON.parse(raw);
-      if (d.sem === "1" || d.sem === "2") sem = d.sem;
-      if (d.st && typeof d.st === "object") st = d.st;
-      if (d.exam && typeof d.exam === "object") {
-        exam = { "1": d.exam["1"] || "", "2": d.exam["2"] || "" };
-      }
-      if (Array.isArray(d.days)) days = d.days;
-      if (d.log && typeof d.log === "object") log = d.log;
-      if (d.plan && typeof d.plan === "object") {
-        plan = { "1": d.plan["1"] || null, "2": d.plan["2"] || null };
-      }
-      if (d.hid && typeof d.hid === "object") {
-        hid = {
-          "1": Array.isArray(d.hid["1"]) ? d.hid["1"] : DEFAULT_HID["1"].slice(),
-          "2": Array.isArray(d.hid["2"]) ? d.hid["2"] : DEFAULT_HID["2"].slice()
-        };
-      }
-    } catch (e) {
-      // Fallback to in-memory state if localStorage is restricted
-    }
-  }
-
-  function saveState() {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        sem: sem,
-        st: st,
-        exam: exam,
-        days: days,
-        log: log,
-        plan: plan,
-        hid: hid
-      }));
-    } catch (e) {
-      // Safe fallback
-    }
-  }
-
-  function esc(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function activeSubjs() {
-    const h = hid[sem] || [];
-    return ALL_DATA[sem].filter(function (s) {
-      return h.indexOf(s.c) < 0;
-    });
-  }
-
-  function totTopics() {
-    let total = 0;
-    activeSubjs().forEach(function (s) {
-      for (let i = 1; i <= 5; i++) total += NT[s.c + "-" + i];
-    });
-    return total;
-  }
-
-  function dateKey(d) {
-    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-  }
-
-  function isoDate(d) {
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return d.getFullYear() + "-" + m + "-" + day;
-  }
-
-  function touchDay() {
-    const k = dateKey(new Date());
-    if (days.indexOf(k) < 0) days.push(k);
-    saveState();
-  }
-
-  function getStreak() {
-    let count = 0;
-    const d = new Date();
-    if (days.indexOf(dateKey(d)) < 0) d.setDate(d.getDate() - 1);
-    while (days.indexOf(dateKey(d)) >= 0) {
-      count++;
-      d.setDate(d.getDate() - 1);
-    }
-    return count;
-  }
-
-  function getUnitState(k) {
-    const u = st[k] || {};
-    return {
-      start: u.start || 0,
-      lec: u.lec || 0,
-      notes: u.notes || 0,
-      prac: u.prac || 0,
-      pyq: u.pyq || 0,
-      know: u.know || 0,
-      note: u.note || "",
-      t: Array.isArray(u.t) ? u.t : []
-    };
-  }
-
-  function countTrue(arr) {
-    let n = 0;
-    for (let i = 0; i < arr.length; i++) if (arr[i]) n++;
-    return n;
-  }
-
-  function unitPct(k) {
-    const u = getUnitState(k);
-    const totalT = NT[k] || 1;
-    return (countTrue(u.t) / totalT + u.start + u.lec + u.notes + u.prac + u.pyq + u.know / 100) / 7;
-  }
-
-  function subjPct(code) {
-    let sum = 0;
-    for (let i = 1; i <= 5; i++) sum += unitPct(code + "-" + i);
-    return sum / 5;
-  }
-
-  function topicsDone() {
-    let n = 0;
-    activeSubjs().forEach(function (s) {
-      for (let i = 1; i <= 5; i++) n += countTrue(getUnitState(s.c + "-" + i).t);
-    });
-    return n;
-  }
-
-  function totalXp() {
-    let sum = 0;
-    for (const k in st) {
-      if (!Object.prototype.hasOwnProperty.call(st, k) || !NT[k]) continue;
-      const u = getUnitState(k);
-      sum += countTrue(u.t) * 10 + (u.start + u.lec + u.notes + u.prac + u.pyq) * 20 + u.know * 0.4;
-    }
-    return sum;
-  }
-
-  function getLevel() {
-    return Math.floor(totalXp() / 300) + 1;
-  }
-
-  function getTitle(lv) {
-    return TITLES[Math.min(lv - 1, TITLES.length - 1)];
-  }
-
-  function doneToday() {
-    return log[dateKey(new Date())] || 0;
-  }
-
-  function toggleTopic(k, idx) {
-    const u = getUnitState(k);
-    const tArr = u.t.slice();
-    while (tArr.length < NT[k]) tArr.push(0);
-    tArr[idx] = tArr[idx] ? 0 : 1;
-
-    const lvBefore = getLevel();
-    st[k] = Object.assign({}, u, { t: tArr });
-    const dkStr = dateKey(new Date());
-    log[dkStr] = Math.max(0, (log[dkStr] || 0) + (tArr[idx] ? 1 : -1));
-    touchDay();
-
-    const lvAfter = getLevel();
-    if (lvAfter > lvBefore) {
-      showToast("LEVEL UP! Lv " + lvAfter + " · " + getTitle(lvAfter));
-    }
-    return tArr[idx];
-  }
-
-  function getPlanInfo(rem) {
-    const ex = exam[sem];
-    if (!ex) return null;
-    const todayMid = new Date();
-    todayMid.setHours(0, 0, 0, 0);
-    const parts = ex.split("-");
-    const examDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    const daysLeft = Math.round((examDate - todayMid) / 86400000);
-    if (daysLeft < 0) return { n: daysLeft };
-
-    const revDays = daysLeft >= 8 ? 2 : (daysLeft >= 4 ? 1 : 0);
-    const studyDays = Math.max(1, daysLeft - revDays);
-    const perDay = Math.ceil(rem / studyDays);
-
-    if (!plan[sem] || plan[sem].e !== ex) {
-      plan[sem] = { e: ex, s: isoDate(todayMid), r: rem };
-      saveState();
-    }
-    const spParts = plan[sem].s.split("-");
-    const startDate = new Date(Number(spParts[0]), Number(spParts[1]) - 1, Number(spParts[2]));
-    const origDays = Math.round((examDate - startDate) / 86400000);
-    const origRev = origDays >= 8 ? 2 : (origDays >= 4 ? 1 : 0);
-    const origStudy = Math.max(1, origDays - origRev);
-    const elapsed = Math.max(0, origDays - daysLeft);
-
-    let unitsLeft = 0;
-    activeSubjs().forEach(function (s) {
-      for (let i = 1; i <= 5; i++) {
-        if (unitPct(s.c + "-" + i) < 0.8) unitsLeft++;
-      }
-    });
-
-    const expectedRem = plan[sem].r * Math.max(0, origStudy - elapsed) / origStudy;
-    return {
-      n: daysLeft,
-      res: revDays,
-      W: studyDays,
-      T: perDay,
-      U: (unitsLeft / studyDays).toFixed(1),
-      M: Math.max(15, perDay * 22),
-      beh: rem - expectedRem
-    };
-  }
-
-  const app = document.getElementById("app");
-
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    if (!t) return;
-    t.textContent = msg;
-    t.className = "s";
-    setTimeout(function () { t.className = ""; }, 2600);
-  }
-
-  function makeRing(size, sw, cls, sub) {
-    const r = (size - sw) / 2;
-    const c = 2 * Math.PI * r;
-    const h = size / 2;
-    const subHtml = sub ? `<small>${esc(sub)}</small>` : "";
-    return `
-      <div class="rw ${cls}">
-        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-          <circle class="bg" cx="${h}" cy="${h}" r="${r}" stroke-width="${sw}"/>
-          <circle class="fg" cx="${h}" cy="${h}" r="${r}" stroke-width="${sw}" stroke-dasharray="${c}" stroke-dashoffset="${c}" data-c="${c}"/>
-        </svg>
-        <span class="cnt"><span><b>0</b>%</span>${subHtml}</span>
-      </div>`;
-  }
-
-  function setRing(el, pctVal, animate) {
-    if (!el) return;
-    const fg = el.querySelector(".fg");
-    const b = el.querySelector(".cnt b");
-    if (!fg || !b) return;
-    const c = Number(fg.getAttribute("data-c"));
-    fg.style.strokeDashoffset = c * (1 - pctVal / 100);
-    if (!animate) {
-      b.textContent = String(Math.round(pctVal));
-      return;
-    }
-    const startT = window.performance ? window.performance.now() : Date.now();
-    function step(now) {
-      const k = Math.min(1, (now - startT) / 850);
-      b.textContent = String(Math.round(pctVal * (1 - Math.pow(1 - k, 3))));
-      if (k < 1) window.requestAnimationFrame(step);
-    }
-    window.requestAnimationFrame(step);
-  }
-
-  function animateBars(ringList) {
-    setTimeout(function () {
-      ringList.forEach(function (item) {
-        setRing(item[0], item[1], true);
-      });
-      app.querySelectorAll("[data-w]").forEach(function (bar) {
-        bar.style.width = bar.getAttribute("data-w") + "%";
-      });
-    }, 50);
-  }
-
-  function spawnConfetti(color) {
-    const cols = [color, "#ffd23c", "#ffffff", "#ff3d4a", "#26c6ff"];
-    for (let i = 0; i < 42; i++) {
-      const s = document.createElement("span");
-      s.className = "cf";
-      const ang = Math.random() * 6.28;
-      const dist = 140 + Math.random() * 240;
-      s.style.cssText = `background:${cols[i % 5]};--x:${Math.cos(ang) * dist}px;--y:${Math.sin(ang) * dist + 160}px;--r:${Math.random() * 720 - 360}deg`;
-      document.body.appendChild(s);
-      setTimeout(function () { s.remove(); }, 1400);
-    }
-  }
-
-  function floatFx(el, txt, color) {
-    const rect = el.getBoundingClientRect();
-    const s = document.createElement("span");
-    s.className = "fx";
-    s.textContent = txt;
-    s.style.cssText = `left:${rect.left + rect.width / 2 - 24}px;top:${rect.top}px;color:${color}`;
-    document.body.appendChild(s);
-    setTimeout(function () { s.remove(); }, 1000);
-  }
-
-  function makePoster(go, code, title, bgNum, qVal, subTxt, idx, color) {
-    return `
-      <button type="button" class="poster" style="--i:${idx};--c:${color}" data-go="${esc(go)}" data-bg="${esc(bgNum)}" data-q="${qVal}">
-        <div><b>${esc(code)}</b><small>${esc(title)}</small></div>
-        <div style="position:relative;display:flex;align-items:center;gap:10px">
-          ${makeRing(54, 6, "mini", "")}
-          <small>${esc(subTxt)}</small>
-        </div>
-        <i class="pbar" style="width:${qVal}%"></i>
-      </button>`;
-  }
-
-  function makeTopicRow(k, idx, txt, isOn, color, tag) {
-    const tagHtml = tag ? `<em>${esc(tag)}</em>` : "";
-    return `
-      <button type="button" class="tp${isOn ? " on" : ""}" style="--c:${color}" data-t="${esc(k)}|${idx}">
-        <b>✓</b>
-        <span>${tagHtml}${esc(txt)}</span>
-      </button>`;
-  }
-
-  function syncTabs() {
-    document.getElementById("t1").className = "tab" + (sem === "1" ? " on" : "");
-    document.getElementById("t2").className = "tab" + (sem === "2" ? " on" : "");
-  }
-
-  function navigateTo(target) {
-    if (!target || target === "home") {
-      renderHome(false);
-      window.scrollTo(0, 0);
-      return;
-    }
-    const parts = target.toLowerCase().split("-");
-    let foundIdx = ALL_DATA[sem].findIndex(function (s) {
-      return s.c.toLowerCase() === parts[0];
-    });
-    if (foundIdx < 0) {
-      const other = sem === "1" ? "2" : "1";
-      foundIdx = ALL_DATA[other].findIndex(function (s) {
-        return s.c.toLowerCase() === parts[0];
-      });
-      if (foundIdx >= 0) {
-        sem = other;
-        syncTabs();
-        saveState();
-      }
-    }
-    if (foundIdx < 0) {
-      renderHome(false);
-      return;
-    }
-    const uNum = Number(parts[1]) || 0;
-    if (uNum >= 1 && uNum <= 5) {
-      renderUnit(foundIdx, uNum);
-    } else {
-      renderSubject(foundIdx);
-    }
-    window.scrollTo(0, 0);
-  }
-
-  function renderHome(noAnim) {
-    curUnit = null;
-    syncTabs();
-
-    const act = activeSubjs();
-    const totalT = totTopics();
-    const doneT = topicsDone();
-    const remT = totalT - doneT;
-    const todayCount = doneToday();
-
-    let pctSum = 0;
-    act.forEach(function (s) {
-      for (let i = 1; i <= 5; i++) pctSum += unitPct(s.c + "-" + i);
-    });
-    const totalUnits = Math.max(1, act.length * 5);
-    const overallPct = Math.round((pctSum / totalUnits) * 100);
-    const lv = getLevel();
-    const xpVal = totalXp();
-    const xpWidth = Math.round((xpVal % 300) / 3);
-
-    const pi = getPlanInfo(remT);
-    const dailyTarget = (pi && typeof pi.T === "number") ? pi.T : 5;
-    const queueNeed = Math.min(10, Math.max(dailyTarget - todayCount, 3));
-    const nextList = [];
-
-    for (let a = 0; a < act.length && nextList.length < queueNeed; a++) {
-      const ci = ALL_DATA[sem].indexOf(act[a]);
-      for (let b = 0; b < 5 && nextList.length < queueNeed; b++) {
-        const key = act[a].c + "-" + (b + 1);
-        const ticked = getUnitState(key).t;
-        for (let j = 0; j < NT[key] && nextList.length < queueNeed; j++) {
-          if (!ticked[j]) nextList.push([key, j, ci, b]);
-        }
-      }
-    }
-
-    let planHtml = "";
-    if (!exam[sem]) {
-      planHtml = `<p>Pick your Sem ${sem} exam date above to calculate exact daily topics, unit pace, and study time.</p>`;
-    } else if (pi.n < 0) {
-      planHtml = `<p>That exam date has passed. Pick a new exam date above.</p>`;
-    } else if (remT === 0) {
-      planHtml = `<div class="big2">All ${totalT} topics done 🎉</div><p>Use the remaining ${pi.n} day(s) for PYQs and revision.</p>`;
-    } else {
-      const pillCls = pi.beh > 1.5 ? "bad" : (pi.beh < -1.5 ? "up" : "");
-      const pillTxt = pi.beh > 1.5
-        ? `⚠️ Behind by ${Math.ceil(pi.beh)} topics`
-        : (pi.beh < -1.5 ? `🚀 Ahead by ${Math.floor(-pi.beh)} topics` : "✅ On track");
-      const revNote = pi.res ? ` · last ${pi.res}d kept for revision` : "";
-      planHtml = `
-        <div class="big2">${pi.T} topics / day</div>
-        <p style="margin:2px 0 8px">${remT} topics left · ${pi.n} day${pi.n === 1 ? "" : "s"} to exam${revNote}</p>
-        <div class="pgrid">
-          <div class="pbox"><b>${pi.T}</b><small>topics / day</small></div>
-          <div class="pbox"><b>${pi.U}</b><small>units / day</small></div>
-          <div class="pbox"><b>~${pi.M}m</b><small>daily focus</small></div>
-        </div>
-        <span class="pill ${pillCls}">${pillTxt}</span>`;
-    }
-
-    let quotaHtml = "";
-    if (exam[sem] && pi && typeof pi.T === "number" && pi.T > 0) {
-      const qPct = Math.min(100, Math.round((todayCount / pi.T) * 100));
-      quotaHtml = `
-        <div class="lbl"><span>Today's quota</span><b>${todayCount} / ${pi.T} topics</b></div>
-        <div class="hp t"><i data-w="${qPct}"></i></div>`;
-    } else {
-      quotaHtml = `<div class="lbl"><span>Completed today</span><b>${todayCount} topics</b></div>`;
-    }
-
-    const nextRowsHtml = nextList.map(function (item) {
-      const subjObj = ALL_DATA[sem][item[2]];
-      const topicText = subjObj.u[item[3]][1][item[1]];
-      const col = COLORS[item[2] % COLORS.length];
-      return makeTopicRow(item[0], item[1], topicText, false, col, `${item[0]} · Unit ${item[3] + 1}`);
-    }).join("");
-
-    const postersHtml = act.map(function (s, idx) {
-      const ci = ALL_DATA[sem].indexOf(s);
-      const qVal = Math.round(subjPct(s.c) * 100);
-      let sDone = 0;
-      let sTot = 0;
-      for (let u = 1; u <= 5; u++) {
-        sDone += countTrue(getUnitState(s.c + "-" + u).t);
-        sTot += NT[s.c + "-" + u];
-      }
-      const numBadge = String(idx + 1).padStart(2, "0");
-      return makePoster(s.c.toLowerCase(), s.c, s.n, numBadge, qVal, `${sDone}/${sTot} topics`, idx, COLORS[ci % COLORS.length]);
-    }).join("");
-
-    let pickerHtml = "";
-    if (editMode) {
-      const chipBtns = ALL_DATA[sem].map(function (s, i) {
-        const isOn = (hid[sem] || []).indexOf(s.c) < 0;
-        const col = COLORS[i % COLORS.length];
-        return `<button type="button" class="chip${isOn ? " on" : ""}" style="--c:${col}" data-tog="${esc(s.c)}">${esc(s.c + " · " + s.n)}</button>`;
-      }).join("");
-      pickerHtml = `
-        <div class="ms" style="margin:0 0 16px">
-          <h3>Customize Sem ${sem} Subjects</h3>
-          <p>Toggle the exact AKTU subjects allotted to your section this semester:</p>
-          <div class="chips" style="margin-bottom:6px">${chipBtns}</div>
-        </div>`;
-    }
-
-    const daysVal = (exam[sem] && pi && pi.n >= 0) ? String(pi.n) : "–";
-
-    app.innerHTML = `
-      <div class="${noAnim ? "" : "view"}">
-        <section class="arena">
-          <div class="vs"><span class="u">UT</span><i>VS</i><span class="m">ME</span></div>
-          <div class="lbl"><span>👹 SEM ${sem} BOSS HP</span><b>${100 - overallPct}%</b></div>
-          <div class="hp b"><i data-w="${100 - overallPct}"></i></div>
-          <div class="lbl"><span>🧑‍🎓 Lv ${lv} · ${getTitle(lv)}</span><b>${Math.round(xpVal)} XP</b></div>
-          <div class="hp x"><i data-w="${xpWidth}"></i></div>
-          <div class="stats">
-            <div class="stat"><b>${overallPct}%</b><small>cleared</small></div>
-            <div class="stat"><b>${doneT}/${totalT}</b><small>topics</small></div>
-            <div class="stat"><b>${daysVal}</b><small>days left</small></div>
-            <div class="stat"><b>🔥${getStreak()}</b><small>day streak</small></div>
-          </div>
-          <div class="row2">
-            <small class="lab">Sem ${sem} Exam Date</small>
-            <input type="date" id="examDateInput" value="${esc(exam[sem])}">
-          </div>
-        </section>
-
-        <section class="ms">
-          <h3>📅 Daily Target &amp; Pace</h3>
-          ${planHtml}
-          ${quotaHtml}
-          ${remT > 0 ? `<div class="sec"><span>⚔️ Next topics to beat</span></div>${nextRowsHtml}` : ""}
-        </section>
-
-        <div class="wrap">
-          <div class="sec" style="margin-top:0">
-            <h2 class="t" style="margin:0">Sem ${sem} Battlefield (${act.length} subjects)</h2>
-            <button type="button" class="btn-sm" id="editSubjBtn">${editMode ? "Done" : "Edit Subjects"}</button>
-          </div>
-          ${pickerHtml}
-          <div class="tiles">${postersHtml}</div>
-          <button type="button" class="r" id="resetBtn">Reset all progress</button>
-        </div>
-      </div>`;
-
-    const rings = [];
-    app.querySelectorAll(".poster").forEach(function (el) {
-      rings.push([el.querySelector(".rw"), Number(el.getAttribute("data-q"))]);
-    });
-    animateBars(rings);
-
-    const examEl = document.getElementById("examDateInput");
-    if (examEl) {
-      examEl.addEventListener("change", function (e) {
-        exam[sem] = e.target.value;
-        plan[sem] = null;
-        saveState();
-        renderHome(true);
-      });
-    }
-
-    const edBtn = document.getElementById("editSubjBtn");
-    if (edBtn) {
-      edBtn.addEventListener("click", function () {
-        editMode = !editMode;
-        renderHome(true);
-      });
-    }
-
-    app.querySelectorAll("[data-tog]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const code = btn.getAttribute("data-tog");
-        const arr = hid[sem] || [];
-        const pos = arr.indexOf(code);
-        if (pos >= 0) {
-          arr.splice(pos, 1);
-        } else {
-          if (ALL_DATA[sem].length - arr.length <= 1) {
-            showToast("Keep at least 1 subject");
-            return;
-          }
-          arr.push(code);
-        }
-        hid[sem] = arr;
-        plan[sem] = null;
-        saveState();
-        renderHome(true);
-      });
-    });
-
-    const rb = document.getElementById("resetBtn");
-    if (rb) {
-      rb.addEventListener("click", function () {
-        if (rb.getAttribute("data-confirm") === "1") {
-          st = {};
-          days = [];
-          log = {};
-          plan = { "1": null, "2": null };
-          saveState();
-          renderHome(false);
-          showToast("Progress reset");
-        } else {
-          rb.setAttribute("data-confirm", "1");
-          rb.textContent = "Tap again to confirm reset";
-          setTimeout(function () {
-            if (rb) {
-              rb.setAttribute("data-confirm", "");
-              rb.textContent = "Reset all progress";
-            }
-          }, 3000);
-        }
-      });
-    }
-  }
-
-  function renderSubject(si) {
-    curUnit = null;
-    syncTabs();
-    const s = ALL_DATA[sem][si];
-    const col = COLORS[si % COLORS.length];
-    let tilesHtml = "";
-    let allT = 0;
-    let doneT = 0;
-
-    for (let i = 1; i <= 5; i++) {
-      const k = s.c + "-" + i;
-      const cDone = countTrue(getUnitState(k).t);
-      allT += NT[k];
-      doneT += cDone;
-      tilesHtml += makePoster(
-        s.c.toLowerCase() + "-" + i,
-        "Unit " + i,
-        s.u[i - 1][0],
-        "0" + i,
-        Math.round(unitPct(k) * 100),
-        `${cDone}/${NT[k]} topics`,
-        i,
-        col
-      );
-    }
-
-    app.innerHTML = `
-      <div class="view wrap" style="--c:${col}">
-        <button type="button" class="back" data-go="home">‹ Sem ${sem} subjects</button>
-        <div class="sh">
-          ${makeRing(96, 9, "mid", "")}
-          <div>
-            <h2>${esc(s.c)}</h2>
-            <small>${esc(s.n)} · ${doneT}/${allT} topics</small>
-          </div>
-        </div>
-        <div class="tiles">${tilesHtml}</div>
-      </div>`;
-
-    const rings = [[app.querySelector(".mid"), Math.round(subjPct(s.c) * 100)]];
-    app.querySelectorAll(".poster").forEach(function (el) {
-      rings.push([el.querySelector(".rw"), Number(el.getAttribute("data-q"))]);
-    });
-    animateBars(rings);
-  }
-
-  function renderUnit(si, uNum) {
-    syncTabs();
-    const s = ALL_DATA[sem][si];
-    const k = s.c + "-" + uNum;
-    const col = COLORS[si % COLORS.length];
-    let prevPct = unitPct(k);
-    let prevLv = getLevel();
-    const topics = s.u[uNum - 1][1];
-    const u0 = getUnitState(k);
-
-    const rowsHtml = topics.map(function (txt, idx) {
-      return makeTopicRow(k, idx, txt, Boolean(u0.t[idx]), col, "");
-    }).join("");
-
-    const chipsHtml = STEPS.map(function (pair) {
-      const activeCls = u0[pair[0]] ? " on" : "";
-      return `<button type="button" class="chip${activeCls}" data-f="${pair[0]}">${pair[1]}</button>`;
-    }).join("");
-
-    app.innerHTML = `
-      <div class="view wrap" style="--c:${col}">
-        <button type="button" class="back" data-go="${esc(s.c.toLowerCase())}">‹ ${esc(s.c)}</button>
-        <h2 class="t" style="color:${col};margin-bottom:4px">Unit ${uNum}</h2>
-        <div class="lab" style="margin-bottom:14px">${esc(s.n)} · ${esc(s.u[uNum - 1][0])}</div>
-        <div class="panel">
-          ${makeRing(180, 14, "big", "this unit")}
-          <div class="pl">
-            <div class="sec" style="margin-top:0">
-              <span>Topic Checklist (+10 XP each)</span>
-              <b id="topicCount" style="color:#fff">${countTrue(u0.t)}/${topics.length}</b>
-            </div>
-            ${rowsHtml}
-            <span class="lab" style="margin-top:18px">Study Phases · +20 XP each</span>
-            <div class="chips">${chipsHtml}</div>
-            <span class="lab">How much I know</span>
-            <div class="know">
-              <input type="range" id="knowRange" min="0" max="100" step="10" value="${u0.know}">
-              <b id="knowVal">${u0.know}%</b>
-            </div>
-            <label class="lab" for="noteBox">Doubts / formulas / things to revise</label>
-            <textarea id="noteBox" placeholder="Write formulas, key points, or doubts to revisit..."></textarea>
-          </div>
-        </div>
-      </div>`;
-
-    const bigRing = app.querySelector(".big");
-    animateBars([[bigRing, prevPct * 100]]);
-
-    function updateUnitUI() {
-      const qVal = unitPct(k) * 100;
-      setRing(bigRing, qVal, false);
-      const tc = document.getElementById("topicCount");
-      if (tc) tc.textContent = `${countTrue(getUnitState(k).t)}/${topics.length}`;
-      if (prevPct < 0.8 && qVal >= 80) {
-        spawnConfetti(col);
-        showToast("Unit cleared! 🎉");
-      }
-      const curLv = getLevel();
-      if (curLv > prevLv) {
-        showToast(`LEVEL UP! Lv ${curLv} · ${getTitle(curLv)}`);
-      }
-      prevLv = curLv;
-      prevPct = qVal / 100;
-    }
-
-    curUnit = { k: k, upd: updateUnitUI };
-
-    const noteEl = document.getElementById("noteBox");
-    if (noteEl) {
-      noteEl.value = u0.note;
-      noteEl.addEventListener("input", function () {
-        const cur = getUnitState(k);
-        cur.note = noteEl.value;
-        st[k] = cur;
-        touchDay();
-      });
-    }
-
-    const rangeEl = document.getElementById("knowRange");
-    const knowValEl = document.getElementById("knowVal");
-    if (rangeEl && knowValEl) {
-      rangeEl.addEventListener("input", function () {
-        knowValEl.textContent = rangeEl.value + "%";
-        const cur = getUnitState(k);
-        cur.know = Number(rangeEl.value);
-        st[k] = cur;
-        updateUnitUI();
-      });
-      rangeEl.addEventListener("change", touchDay);
-    }
-
-    app.querySelectorAll(".chip").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const field = btn.getAttribute("data-f");
-        const cur = getUnitState(k);
-        cur[field] = cur[field] ? 0 : 1;
-        st[k] = cur;
-        touchDay();
-        btn.classList.toggle("on", Boolean(cur[field]));
-        btn.classList.remove("pop");
-        void btn.offsetWidth;
-        btn.classList.add("pop");
-        if (cur[field]) floatFx(btn, "+20 XP", col);
-        updateUnitUI();
-      });
-    });
-  }
-
-  // Global Event Listeners
-  document.getElementById("logoBtn").addEventListener("click", function () {
-    navigateTo("home");
-  });
-
-  document.querySelector(".tabs").addEventListener("click", function (e) {
-    const b = e.target.closest("[data-sem]");
-    if (!b) return;
-    sem = String(b.getAttribute("data-sem"));
-    editMode = false;
-    saveState();
-    navigateTo("home");
-  });
-
-  app.addEventListener("click", function (e) {
-    const tb = e.target.closest("[data-t]");
-    if (tb) {
-      const parts = tb.getAttribute("data-t").split("|");
-      const key = parts[0];
-      const idx = Number(parts[1]);
-      const isOn = toggleTopic(key, idx);
-      if (curUnit && curUnit.k === key) {
-        tb.classList.toggle("on", Boolean(isOn));
-        if (isOn) {
-          floatFx(tb, "+10 XP", window.getComputedStyle(tb).getPropertyValue("--c"));
-        }
-        curUnit.upd();
-      } else {
-        renderHome(true);
-      }
-      return;
-    }
-
-    const goBtn = e.target.closest("[data-go]");
-    if (goBtn) {
-      navigateTo(goBtn.getAttribute("data-go"));
-    }
-  });
-
-  // Boot App
-  loadState();
-  renderHome(false);
-})();
+var D=[
+{c:"ACS101",n:"Programming Languages",u:[
+["Programming Basics (C)","Structure of a C program|Compilation and execution|Data types, variables, constants|Operators (arithmetic, relational, logical)|Input/output: scanf and printf|Type conversion|Simple expressions"],
+["Decision Making & Control Flow (C)","Control statements|Loops: for, while, do-while|break and continue|Functions: definition, call, return|Call by value|Recursion: factorial and Fibonacci"],
+["Advanced Programming Concepts (C)","1D arrays: declaration, input, output, traversal|Array operations: max, min, sum, average|Strings: gets/puts, strlen, strcpy, strcmp|Pointers (address and pointer variable)|Structures|File handling"],
+["Python Introduction","Why Python and where it is used|Variables, data types, print, input, operators|Control flow: if/else, for, while|Functions: def, return, default arguments"],
+["Python Data Structures & Applications","List, tuple, dictionary, set|File handling: read/write text, read a CSV|NumPy: array, mean, simple arithmetic|Matplotlib: simple line graph|Mini-demo: IoT sensor simulation"]]},
+{c:"AEE101",n:"Fundamentals of Electrical Engineering",u:[
+["Basic Electrical Quantities & DC Circuits","Charge, current, voltage, EMF, resistance|Ohm’s law|Resistors in series and parallel|Voltage and current divider|Power and energy in a DC circuit|KVL and KCL|Simple mesh and nodal analysis|Thevenin’s theorem"],
+["AC Circuits","Generation of AC voltage|Peak, RMS, average values; form factor|Phasor representation|AC through pure R, L and C|Series RL and RC circuits; impedance|Active, reactive, apparent power|Power factor and its improvement|Wattmeter: single-phase power"],
+["Three-Phase Systems","Advantages over single-phase supply|Balanced three-phase voltage generation|Star and delta connections|Phase and line voltages/currents|Power in balanced three-phase circuits|Two-wattmeter method|Concept of neutral wire"],
+["Magnetic Circuits & Transformers","Flux, flux density, MMF, reluctance|Simple series magnetic circuit|Faraday’s law of induction|Self and mutual inductance|Single-phase transformer: principle|EMF equation|Ideal transformer: voltage, current, turns ratio|Equivalent circuit|Losses (core, copper) and efficiency"],
+["Electrical Machines & Emerging Systems","DC motor: principle, back EMF, torque|DC motor types and speed control|BLDC motor: concept and applications|Three-phase induction motor: RMF, slip, torque|Induction motor applications|Solar PV: single diode model, I-V and P-V curves|Electrical safety in laboratory"]]},
+{c:"AAS104",n:"Introduction to Indian Knowledge System",u:[
+["Foundations of the Indian Knowledge System","Definition, scope, significance of IKS|IKS vision of NEP 2020|Fourteen Vidyasthanas (Vedas, Upavedas, Vedangas)|Orthodox and heterodox schools of philosophy|Oral and written knowledge systems|Pramanas (knowledge validation)|Case study: relevance of IKS for an engineer"],
+["Indian Mathematics, Astronomy & Scientific Thinking","Decimal place-value system, zero, infinity|Bhutasankhya and Katapayadi numeration|Pingala’s Chandahshastra and binary|Sulbasutras|Aryabhata, Brahmagupta, Bhaskara, Kerala School|Indian astronomy and the Panchanga|Numerical: Katapayadi encoding"],
+["Engineering, Technology & Material Sciences","Metallurgy: Wootz steel, zinc distillation, Delhi Iron Pillar|Town planning: Harappan, Vastu, Shilpa Shastra|Water management: stepwells, tanks, irrigation|Textile engineering|Case study: Iron Pillar / Stupa architecture"],
+["Health, Wellness, Environment & Governance","Ayurveda: Charaka, Sushruta, Tridosha|Yoga: Patanjali’s Ashtanga and wellness|Environment and sustainability in Indian thought|Kautilya’s Arthashastra|Ethics from the Bhagavad Gita|Case study: Yoga / Arthashastra / Gita"],
+["Contemporary Relevance, AI & Applications","Digital preservation: CSIR-TKDL, IKS Division|IPR|Sanskrit and computational linguistics (Panini)|NLP and AI for ancient texts|IKS-inspired sustainable engineering|Case study: AI/NLP on a Sanskrit corpus"]]},
+{c:"AAS103",n:"Calculus and Linear Algebra",u:[
+["Calculus","Limits, continuity, differentiability (two variables)|Partial derivatives|Composite functions and total derivative|Euler’s theorem (homogeneous functions)|Change of variables and expansion (two variables)|Jacobians and their properties|Maxima and minima (several variables)|Lagrange’s method of multipliers|Approximation of errors"],
+["Multiple Integrals","Double and triple integrals|Change of order of integration|Change of variable (double integral)|Beta and Gamma functions|Properties of Beta and Gamma|Dirichlet’s integral|Area and volume using integrals"],
+["Vector Calculus","Scalar and vector point functions|Gradient of a scalar field|Directional derivative|Divergence and curl|Solenoidal and irrotational vectors|Integration of vectors|Stokes’ theorem|Gauss divergence theorem"],
+["Matrices","Hermitian, skew-Hermitian, unitary matrices|Elementary transformations|Inverse by E-transformation|Rank by echelon form|Gauss elimination method|Gauss-Seidel method|Eigenvalues and eigenvectors|Similarity transformation and diagonalization|Stability interpretation"],
+["Introduction to Vector Space","Field and vector space definition|Basic properties of vector spaces|Subspaces|Linear dependence and independence|Basis and dimension|Applications: data modelling, signals, noise reduction"]]},
+{c:"AAI101",n:"AI and Prompt Engineering",u:[
+["Introduction to Artificial Intelligence","Definition, scope, history of AI|Narrow, General, Super AI|AI vs ML vs Deep Learning|How machines learn|AI in daily life|Supervised, unsupervised, reinforcement learning|Data, visualization, pre-processing"],
+["Core AI Concepts","KNN and Naive Bayes|K-Means clustering|Metrics: accuracy, precision, recall, F1, MAE|Neural networks: neurons, layers, weights|Deep learning and CNN|Computer vision|Natural Language Processing"],
+["Generative AI and Large Language Models","What is Generative AI|LLMs and how they are trained|Popular LLMs|Tokens, context window, temperature|Multimodal AI|AI image generation|Limitations: hallucination, cutoff, bias|Responsible use"],
+["AI Applications Across Engineering Domains","AI in Civil and Mechanical|AI in Electrical and Electronics|AI in CSE|AI in Biotech and Healthcare|AI in Agricultural Engineering|AI in Chemical and Textile|Ethical concerns"],
+["Prompt Engineering","What a prompt is; why quality matters|Principles: clarity, context, specificity, role, format|Zero-shot and few-shot prompting|Chain-of-thought and role prompting|Prompts for different tasks|Domain-specific prompting|AI tools for engineers"]]},
+{c:"AAS101",n:"Quantum Physics and Applications",u:[
+["Fundamentals of Quantum Mechanics","Inadequacy of classical mechanics|de-Broglie matter waves|Davisson and Germer experiment|Wave packet; phase and group velocity|Heisenberg uncertainty principle|Schrödinger equations (time-dependent, independent)|Particle in a 1D box|Wave function interpretation"],
+["Quantum Theory of Solids","Free electron theory|Fermi-Dirac distribution|Energy bands and band gap|Conductors, semiconductors, insulators|Effective mass|Density of states|Intrinsic and extrinsic semiconductors|Conductivity and Fermi level"],
+["Quantum Computing and Communication","Quantum states and superposition|Entanglement and decoherence|Qubits and their physical realization|Single and multi-qubit gates|Quantum cryptography and QKD"],
+["Photonics","Optical fiber: acceptance angle, cone, NA|Light propagation and attenuation in fiber|Absorption, spontaneous and stimulated emission|Principle of laser; Einstein’s coefficients|Ruby and He-Ne lasers|Laser applications"],
+["Superconductors & Nano-materials","Resistivity and critical field vs temperature|Meissner effect|Type I and Type II superconductors|Persistent current; high-Tc superconductors|Applications of superconductors|Nano-materials: properties|Quantum dots, wires, wells|Applications of nano-materials"]]}
+];
+var COL=["#ff3d4a","#ffb020","#2ee59d","#26c6ff","#a96bff","#ff5fa8"];
+var STEPS=[["start","Started"],["lec","Lecture"],["notes","Notes"],["prac","Practice"],["pyq","PYQ"]];
+var TITLES=["Rookie","Grinder","Scholar","Ranker","Topper","Legend"];
+var BADGES=[["first","🩸","First Blood","Tick your first topic"],["ten","🔟","Warm-up","10 topics done"],["hund","💯","Century","100 topics done"],["s3","🔥","On Fire","3-day streak"],["s7","⚡","Unstoppable","7-day streak"],["unit","🏆","Unit Slayer","Clear a unit (80%+)"],["subj","👑","Subject Boss","Finish every topic of a subject"],["focus","🎯","Deep Focus","Complete a focus session"],["over","🚀","Overachiever","15 topics in a single day"],["half","⚔️","Halfway","Take the boss to 50% HP"]];
+var MODES=[["auto","🎯","Auto pace","I split what’s left evenly until your exam."],["fixed","🔢","Fixed topics","You choose topics per day."],["hours","⏱️","Study hours","Tell me your hours; I convert to topics."],["sprint","🏃","Subject sprint","One subject per day, rotating."]];
+var SUBJ=D.map(function(x){return x.c}),NT={},TOT=0;
+D.forEach(function(s){s.u.forEach(function(u,i){u[1]=u[1].split("|");NT[s.c+"-"+(i+1)]=u[1].length;TOT+=u[1].length})});
+var st={},exam="",days=[],log={},base=null,bd=[],foc=0,cfg={set:0,mode:"auto",top:12,hrs:4,mpt:25,buf:1,ord:"syl"};
+try{var raw=localStorage.getItem("ut-tracker2");if(raw){var d=JSON.parse(raw);st=d.st||{};exam=d.exam||"";days=d.days||[];log=d.log||{};base=d.base||d.plan||null;bd=d.bd||[];foc=d.foc||0;if(d.cfg)Object.assign(cfg,d.cfg)}}catch(e){}
+function save(){try{localStorage.setItem("ut-tracker2",JSON.stringify({st:st,exam:exam,days:days,log:log,base:base,bd:bd,foc:foc,cfg:cfg}))}catch(e){}}
+var app=document.getElementById("app"),cur=null,dr=null,lastP=null,hitFlag=0,TQ=[],TB=0;
+function $(s,r){return(r||document).querySelector(s)}
+function $$(s,r){return[].slice.call((r||document).querySelectorAll(s))}
+function dk(x){return x.getFullYear()+"-"+(x.getMonth()+1)+"-"+x.getDate()}
+function iso(x){return x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2)}
+function mid(){var t=new Date();t.setHours(0,0,0,0);return t}
+function fd(x){return x.toLocaleDateString("en-IN",{day:"numeric",month:"short"})}
+function touch(){var t=dk(new Date());if(days.indexOf(t)<0)days.push(t);save();badges()}
+function streak(){var c=0,x=new Date();if(days.indexOf(dk(x))<0)x.setDate(x.getDate()-1);while(days.indexOf(dk(x))>=0){c++;x.setDate(x.getDate()-1)}return c}
+function lc(v){return Array.isArray(v)?v.length:(v||0)}
+function tdy(){return lc(log[dk(new Date())])}
+function get(k){var u=st[k]||{};return{start:u.start||0,lec:u.lec||0,notes:u.notes||0,prac:u.prac||0,pyq:u.pyq||0,know:u.know||0,note:u.note||"",t:u.t||[]}}
+function cnt(a){var n=0;for(var i=0;i<a.length;i++)if(a[i])n++;return n}
+function pct(k){var u=get(k);return(cnt(u.t)/NT[k]+u.start+u.lec+u.notes+u.prac+u.pyq+u.know/100)/7}
+function sp(s){var t=0;for(var i=1;i<=5;i++)t+=pct(s+"-"+i);return t/5}
+function overall(){var t=0;SUBJ.forEach(function(s){t+=sp(s)*5});return t/30*100}
+function topicsDone(){var n=0;for(var k in st)n+=cnt(get(k).t);return n}
+function xp(){var t=foc;for(var k in st){var u=get(k);t+=cnt(u.t)*10+(u.start+u.lec+u.notes+u.prac+u.pyq)*20+u.know*.4}return t}
+function lvl(){return Math.floor(xp()/300)+1}
+function ttl(l){return TITLES[Math.min(l-1,5)]}
+function bestDay(){var m=0;for(var k in log)m=Math.max(m,lc(log[k]));return m}
+/* ---------- plan engine ---------- */
+function dayN(){if(!exam)return null;return Math.round((new Date(exam+"T00:00:00")-mid())/864e5)}
+function pl(rem,c){
+ c=c||cfg;var n=dayN();
+ if(n!==null&&n<0)return{n:n,T:0,hasE:true};
+ var hasE=n!==null,buf=hasE?Math.min(c.buf,Math.max(0,n-1)):0,W=hasE?Math.max(1,n-buf):0;
+ var auto=hasE?Math.max(1,Math.ceil(rem/W)):c.top;
+ var T=c.mode==="fixed"?c.top:c.mode==="hours"?Math.max(1,Math.round(c.hrs*60/c.mpt)):auto;
+ var need=Math.ceil(rem/T);
+ return{n:n,hasE:hasE,buf:buf,W:W,T:T,need:need,auto:auto,short:hasE?Math.max(0,rem-T*W):0,slack:hasE?W-need:null,hrs:T*c.mpt/60}}
+function backlog(p,rem){
+ if(!cfg.set||!p.hasE||p.n<0)return null;
+ var sig=[exam,cfg.mode,cfg.top,cfg.hrs,cfg.mpt,cfg.buf].join("|"),t0=mid();
+ if(!base||base.sig!==sig){base={sig:sig,s:iso(t0),r:rem+tdy(),T:p.T};save()}
+ var el=Math.round((t0-new Date(base.s+"T00:00:00"))/864e5);
+ return rem+tdy()-Math.max(0,base.r-base.T*el)}
+function hasLeft(si){for(var u=1;u<=5;u++){var t=get(D[si].c+"-"+u).t;for(var j=0;j<NT[D[si].c+"-"+u];j++)if(!t[j])return true}return false}
+function queue(){
+ var out=[],ord=D.map(function(s,i){return i});
+ if(cfg.ord==="weak")ord.sort(function(a,b){return sp(D[a].c)-sp(D[b].c)});
+ if(cfg.mode==="sprint"){var inc=ord.filter(hasLeft);if(inc.length){var f=inc[Math.floor(mid()/864e5)%inc.length];ord=[f].concat(ord.filter(function(i){return i!==f}))}}
+ ord.forEach(function(si){for(var u=1;u<=5;u++){var k=D[si].c+"-"+u,t=get(k).t;for(var j=0;j<NT[k];j++)if(!t[j])out.push([k,j,si,u-1])}});
+ return out}
+function setTopic(k,j){
+ var u=get(k),t=u.t.slice(),L0=lvl(),P0=overall();while(t.length<NT[k])t.push(0);t[j]=t[j]?0:1;
+ st[k]=Object.assign({},u,{t:t});var dd=dk(new Date()),a=Array.isArray(log[dd])?log[dd]:new Array(lc(log[dd])).fill("-"),id=k+"|"+j,ix=a.indexOf(id);
+ if(t[j]&&ix<0)a.push(id);if(!t[j]&&ix>=0)a.splice(ix,1);log[dd]=a;
+ if(t[j])hitFlag=1;touch();
+ var L=lvl();if(L>L0)toast("LEVEL UP! Lv "+L+" · "+ttl(L)+" 🎉");
+ if(t[j]&&cfg.set){var rem=TOT-topicsDone(),p=pl(rem);if(p.T&&a.length===p.T){boom("#2ee59d");toast("Daily quest complete! 🏆")}}
+ return t[j]}
+function badges(){
+ var td=topicsDone(),P=overall(),c={first:td>=1,ten:td>=10,hund:td>=100,s3:streak()>=3,s7:streak()>=7,half:P>=50,focus:foc>=25,over:bestDay()>=15,unit:false,subj:false};
+ SUBJ.forEach(function(s,si){var all=true;for(var u=1;u<=5;u++){var k=s+"-"+u;if(pct(k)>=.8)c.unit=true;if(cnt(get(k).t)<NT[k])all=false}if(all)c.subj=true});
+ BADGES.forEach(function(b){if(c[b[0]]&&bd.indexOf(b[0])<0){bd.push(b[0]);save();toast(b[1]+" Badge unlocked: "+b[2])}})}
+/* ---------- helpers: ui ---------- */
+function toast(m){TQ.push(m);if(!TB)nextToast()}
+function nextToast(){var m=TQ.shift();if(!m){TB=0;return}TB=1;var t=$("#toast");t.textContent=m;t.className="s";setTimeout(function(){t.className="";setTimeout(nextToast,350)},2300)}
+function ring(size,sw,cls,p,sub,lab){var r=(size-sw)/2,c=2*Math.PI*r,h=size/2;
+ return`<div class="rw ${cls}" data-p="${p}"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle class="bg" cx="${h}" cy="${h}" r="${r}" stroke-width="${sw}"/><circle class="fg" cx="${h}" cy="${h}" r="${r}" stroke-width="${sw}" stroke-dasharray="${c}" stroke-dashoffset="${c}" data-c="${c}"/></svg><span class="cnt">${lab!==undefined?`<span>${lab}</span>`:`<span><b>0</b>%</span>`}${sub?`<small>${sub}</small>`:""}</span></div>`}
+function setRing(el,p,an){var fg=$(".fg",el),c=+fg.getAttribute("data-c");fg.style.strokeDashoffset=c*(1-Math.min(100,p)/100);var b=$(".cnt b",el);if(!b)return;
+ if(!an){b.textContent=Math.round(p);return}
+ var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/1000);b.textContent=Math.round(p*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
+function fill(still){
+ var go=function(an){$$(".rw",app).forEach(function(r){setRing(r,+r.getAttribute("data-p"),an)});$$("[data-w]",app).forEach(function(e){e.style.width=e.getAttribute("data-w")+"%"});$$("[data-cu]",app).forEach(function(e){var to=+e.getAttribute("data-cu");if(!an){e.textContent=to;return}var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/900);e.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)})};
+ if(still)go(false);else setTimeout(function(){go(true)},60)}
+function boom(c){var cols=[c,"#ffd23c","#fff","#ff3d4a","#26c6ff"];
+ for(var i=0;i<54;i++){var s=document.createElement("span");s.className="cf";var a=Math.random()*6.28,d=140+Math.random()*280;
+  s.style.cssText="background:"+cols[i%5]+";--x:"+Math.cos(a)*d+"px;--y:"+(Math.sin(a)*d+170)+"px;--r:"+(Math.random()*720-360)+"deg";
+  document.body.appendChild(s);setTimeout(function(n){n.remove()},1500,s)}}
+function fxt(el,txt,c){var r=el.getBoundingClientRect(),s=document.createElement("span");s.className="fxt";s.textContent=txt;s.style.cssText="left:"+(r.left+r.width/2-26)+"px;top:"+r.top+"px;color:"+c;document.body.appendChild(s);setTimeout(function(){s.remove()},1100)}
+function bossSvg(){return`<svg viewBox="0 0 120 140"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9e9"/><stop offset="1" stop-color="#ffb3b8"/></linearGradient></defs><ellipse cx="60" cy="134" rx="38" ry="5" fill="#0008"/><path d="M18 8h66l26 26v94H18z" fill="url(#pg)" stroke="#ff3d4a" stroke-width="4" stroke-linejoin="round"/><path d="M84 8v26h26" fill="#ff8a93" stroke="#ff3d4a" stroke-width="4" stroke-linejoin="round"/><text x="52" y="34" text-anchor="middle" font-size="20" font-weight="900" fill="#c4121f" font-family="Arial">UT</text><g class="eyes"><circle cx="42" cy="66" r="10" fill="#fff" stroke="#400" stroke-width="2"/><circle cx="78" cy="66" r="10" fill="#fff" stroke="#400" stroke-width="2"/><g class="blink"><circle cx="44" cy="68" r="4.5" fill="#c4121f"/><circle cx="76" cy="68" r="4.5" fill="#c4121f"/></g><path d="M30 52l22 8M90 52L68 60" stroke="#400" stroke-width="5" stroke-linecap="round"/></g><g class="xeyes" stroke="#400" stroke-width="5" stroke-linecap="round"><path d="M34 58l16 16M50 58L34 74M70 58l16 16M86 58L70 74"/></g><path d="M36 100l9-8 9 8 9-8 9 8 9-8 9 8" fill="none" stroke="#400" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 116h52M34 124h34" stroke="#c4121f55" stroke-width="3" stroke-linecap="round"/></svg>`}
+function heroSvg(){return`<svg viewBox="0 0 120 140"><ellipse cx="60" cy="134" rx="38" ry="5" fill="#0008"/><path d="M18 134c0-30 18-44 42-44s42 14 42 44z" fill="#26c6ff"/><circle cx="60" cy="62" r="30" fill="#ffd5b0"/><path d="M30 48l30-18 30 18-30 16z" fill="#14202e"/><path d="M42 54v14c0 6 36 6 36 0V54l-18 9z" fill="#1c2e44"/><path d="M90 48v22" stroke="#ffd23c" stroke-width="3"/><circle cx="90" cy="72" r="4" fill="#ffd23c"/><g class="blink"><circle cx="50" cy="76" r="3.6" fill="#222"/><circle cx="70" cy="76" r="3.6" fill="#222"/></g><path d="M50 86q10 9 20 0" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/></svg>`}
+function poster(go,code,title,bg,q,sub,i,c,segs){return`<button class="poster" style="--i:${i};--c:${c}" data-go="${go}" data-bg="${bg}"><div><b>${code}</b><small>${title}</small></div><div style="position:relative;display:flex;align-items:center;gap:10px">${ring(54,6,"mini",q)}<small>${sub}</small></div><div class="segs">${segs.map(function(p){return`<i style="--p:${p}%"></i>`}).join("")}</div></button>`}
+function trow(k,j,txt,on,c,tag){return`<button class="tp${on?" on":""}" style="--c:${c}" data-t="${k}|${j}"><b>✓</b><span>${tag?`<em>${tag}</em>`:""}${txt}</span></button>`}
+/* ---------- router ---------- */
+function setTab(h){$$(".tabs a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-tab")===(h==="plan"||h==="stats"?h:"home"))});$("#lvchip").textContent="Lv "+lvl()+" · "+ttl(lvl())}
+function route(){cur=null;var h=location.hash.slice(1).toLowerCase();setTab(h);
+ if(h==="plan")return planPage();if(h==="stats")return statsPage();
+ var p=h.split("-"),si=SUBJ.map(function(s){return s.toLowerCase()}).indexOf(p[0]);
+ if(si<0)return home();var ui=+p[1]||0;if(ui>=1&&ui<=5)return unit(si,ui);subject(si)}
+/* ---------- home ---------- */
+function home(still){
+ var td=topicsDone(),rem=TOT-td,P=overall(),Pi=Math.round(P),HP=100-Pi,L=lvl(),X=xp(),p=pl(rem),beh=cfg.set?backlog(p,rem):null,T0=tdy(),dead=HP<=0;
+ var quest="";
+ if(!cfg.set){quest=`<section class="card"><div class="qt">🧭 Choose your daily plan</div><div class="qs">Auto pace, fixed topics, study hours or subject sprints. You decide how you fight the UT.</div><a class="cta" href="#plan">Build my plan ›</a></section>`}
+ else if(p.n!==null&&p.n<0){quest=`<section class="card"><div class="qt">That exam date has passed</div><a class="cta" href="#plan" style="margin-top:12px">Set a new date ›</a></section>`}
+ else{
+  var T=p.T,q=queue(),doneIds=Array.isArray(log[dk(new Date())])?log[dk(new Date())]:[],rows="",hit=T0>=T;
+  doneIds.forEach(function(id){var a=id.split("|"),k=a[0],j=+a[1];if(NT[k]===undefined)return;var si=SUBJ.indexOf(k.split("-")[0]),u=+k.split("-")[1]-1;rows+=trow(k,j,D[si].u[u][1][j],1,COL[si],k.split("-")[0]+" · Unit "+(u+1))});
+  var more=hit?2:Math.max(0,T-T0);q.slice(0,more).forEach(function(x){rows+=trow(x[0],x[1],D[x[2]].u[x[3]][1][x[1]],0,COL[x[2]],(hit?"BONUS · ":"")+D[x[2]].c+" · Unit "+(x[3]+1))});
+  var pillc="dim",pill="Set exam date for pace tracking";
+  if(beh!==null){var th=Math.max(1.5,T*.25);if(beh>th){pillc="bad";pill="⚠️ Backlog "+Math.ceil(beh)+" topics"}else if(beh<-th){pillc="up";pill="🚀 Ahead by "+Math.floor(-beh)+" topics"}else{pillc="";pill="✅ On track"}}
+  var mname=MODES.filter(function(m){return m[0]===cfg.mode})[0];
+  quest=`<section class="card"><div class="qh">${ring(92,9,"q",Math.min(100,T0/T*100),"today",T0+"/"+T)}<div><div class="qt">Today’s quest</div><div class="qs">${T} topics · ${mname[2]}${p.hasE?` · ${p.n} day${p.n===1?"":"s"} to UT`:""}</div><span class="pill ${pillc}">${pill}</span></div></div>${rem?rows:`<p class="qs" style="margin-top:12px">Every topic cleared. Spend the remaining days on PYQs and revision. 🎉</p>`}<a class="lnk" href="#plan">Change plan ›</a></section>`}
+ var posters=D.map(function(s,i){var n=0,tt=0,sg=[];for(var u=1;u<=5;u++){var k=s.c+"-"+u;n+=cnt(get(k).t);tt+=NT[k];sg.push(Math.round(pct(k)*100))}
+  return poster(s.c.toLowerCase(),s.c,s.n,"0"+(i+1),Math.round(sp(s.c)*100),n+"/"+tt+" topics",i,COL[i],sg)}).join("");
+ app.innerHTML=`<div class="${still?"":"view"}"><section class="arena ${dead?"dead-s":""}"><div class="stamp">DEFEATED</div><div class="fight"><div class="side me"><div class="float">${heroSvg()}</div><div class="nm">ME</div><div class="sub">Lv ${L} · ${ttl(L)}</div><div class="bar b"><i data-w="${Math.round(X%300/3)}"></i></div><div class="sub">${Math.round(X)} XP</div></div><i class="vsb">VS</i><div class="side ut"><div id="boss" class="float d ${dead?"dead":""}">${bossSvg()}</div><div class="nm">UT BOSS</div><div class="sub">${HP}% HP left</div><div class="bar r"><i data-w="${HP}"></i></div><div class="sub">${dead?"Boss down!":"Keep hitting it"}</div></div></div><div class="chips4"><div class="stat"><b><span data-cu="${Pi}">0</span>%</b><small>cleared</small></div><div class="stat"><b>${td}/${TOT}</b><small>topics</small></div><div class="stat"><b>${p.hasE&&p.n>=0?p.n:"–"}</b><small>days left</small></div><div class="stat"><b>🔥${streak()}</b><small>streak</small></div></div></section>${quest}<div class="wrap"><div class="h3" style="margin-top:6px">Choose your battlefield</div><div class="tiles">${posters}</div></div></div>`;
+ fill(still);
+ if(hitFlag){hitFlag=0;var b=$("#boss");if(b&&lastP!==null){b.classList.remove("hit");void b.offsetWidth;b.classList.add("hit");var dmg=Pi-lastP;if(dmg>0)fxt(b,"-"+dmg+"% HP","#ff6b75")}}
+ lastP=Pi}
+/* ---------- subject / unit ---------- */
+function subject(si){var s=D[si],c=COL[si],t="",all=0,dn=0;
+ for(var i=1;i<=5;i++){var k=s.c+"-"+i,x=cnt(get(k).t);all+=NT[k];dn+=x;t+=poster(s.c.toLowerCase()+"-"+i,"Unit "+i,s.u[i-1][0],"0"+i,Math.round(pct(k)*100),x+"/"+NT[k]+" topics",i,c,[Math.round(pct(k)*100)])}
+ app.innerHTML=`<div class="view wrap" style="--c:${c}"><button class="back" data-go="">‹ All subjects</button><div class="sh">${ring(96,9,"mid",Math.round(sp(s.c)*100))}<div><h2>${s.c}</h2><small>${s.n}<br>${dn}/${all} topics</small></div></div><div class="tiles">${t}</div></div>`;
+ $$(".segs").forEach(function(e){e.style.display="none"});fill()}
+function unit(si,i){var s=D[si],k=s.c+"-"+i,c=COL[si],prev=pct(k),lv0=lvl(),tops=s.u[i-1][1],u0=get(k);
+ var trs=tops.map(function(x,j){return trow(k,j,x,u0.t[j],c)}).join("");
+ var chips=STEPS.map(function(x){return`<button class="chip${u0[x[0]]?" on":""}" data-f="${x[0]}">${x[1]}</button>`}).join("");
+ app.innerHTML=`<div class="view wrap" style="--c:${c}"><button class="back" data-go="${s.c.toLowerCase()}">‹ ${s.c}</button><h2 class="t" style="color:${c}">Unit ${i}</h2><div class="lab" style="margin-bottom:14px">${s.n} · ${s.u[i-1][0]}</div><div class="panel">${ring(180,14,"big",Math.round(prev*100),"this unit")}<div class="pl"><div class="sec"><span>Topics · +10 XP each</span><b id="tc" style="color:#fff">${cnt(u0.t)}/${tops.length}</b></div>${trs}<span class="lab" style="margin-top:18px">Phases · +20 XP each</span><div class="chips">${chips}</div><span class="lab">How much I know</span><div class="know"><input type="range" min="0" max="100" step="10" value="${u0.know}" aria-label="How much I know"><b>${u0.know}%</b></div><label class="lab" for="nt">Doubts / things to revise</label><textarea id="nt"></textarea><button class="ghost" data-act="pomstart">▶ Start 25-min focus</button></div></div></div>`;
+ var rw=$(".big");fill();
+ function upd(){var q=pct(k)*100;rw.setAttribute("data-p",q);setRing(rw,q,false);$("#tc").textContent=cnt(get(k).t)+"/"+tops.length;
+  if(prev<.8&&q>=80){boom(c);toast("Unit cleared! 🎉")}
+  var L=lvl();if(L>lv0)toast("LEVEL UP! Lv "+L+" · "+ttl(L)+" 🎉");lv0=L;prev=q/100;$("#lvchip").textContent="Lv "+L+" · "+ttl(L)}
+ cur={k:k,upd:upd};
+ var nt=$("#nt");nt.value=u0.note;
+ nt.addEventListener("input",function(){st[k]=Object.assign({},get(k),{note:nt.value});touch()});
+ var r=$("input[type=range]");
+ r.addEventListener("input",function(){r.nextElementSibling.textContent=r.value+"%";st[k]=Object.assign({},get(k),{know:+r.value});upd()});
+ r.addEventListener("change",touch);
+ $$(".chip").forEach(function(b){b.addEventListener("click",function(){
+  var f=b.getAttribute("data-f"),v=Object.assign({},get(k));v[f]=v[f]?0:1;st[k]=v;touch();
+  b.classList.toggle("on",!!v[f]);b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");if(v[f])fxt(b,"+20 XP",c);upd()})})}
+/* ---------- plan page ---------- */
+function planPage(){
+ dr=Object.assign({},cfg);var n=dayN();
+ app.innerHTML=`<div class="view wrap"><h2 class="t">Build your battle plan</h2><div class="qs" style="color:var(--mute)">You choose how to fight. I’ll show whether it gets you through the syllabus in time.</div>
+ <div class="h3">1 · When is your UT?</div><div class="card" style="margin:0"><div class="date"><input type="date" id="exam" value="${exam}" aria-label="Exam date"><div class="dl" id="dl">${n===null?"–":Math.max(0,n)}<small>days to go</small></div></div></div>
+ <div class="h3">2 · Pick your style</div><div class="modes">${MODES.map(function(m){return`<button class="mode${dr.mode===m[0]?" on":""}" data-mode="${m[0]}"><span class="ic">${m[1]}</span><b>${m[2]}</b><small>${m[3]}</small></button>`}).join("")}</div>
+ <div class="h3">3 · Fine-tune</div><div class="card" style="margin:0">
+ <div class="ctl ${dr.mode==="fixed"?"":"hide"}" data-g="fixed"><div class="rowc"><span>Topics per day</span><b id="v-top">${dr.top}</b></div><input type="range" min="1" max="40" value="${dr.top}" data-dr="top" aria-label="Topics per day"></div>
+ <div class="ctl ${dr.mode==="hours"?"":"hide"}" data-g="hours"><div class="rowc"><span>Study hours per day</span><b id="v-hrs">${dr.hrs} h</b></div><input type="range" min="0.5" max="12" step="0.5" value="${dr.hrs}" data-dr="hrs" aria-label="Study hours per day"></div>
+ <div class="ctl"><div class="rowc"><span>Minutes per topic (your speed)</span><b id="v-mpt">${dr.mpt} min</b></div><input type="range" min="10" max="60" step="5" value="${dr.mpt}" data-dr="mpt" aria-label="Minutes per topic"></div>
+ <div class="ctl"><div class="rowc"><span>Revision days before exam</span><b id="v-buf">${dr.buf}</b></div><input type="range" min="0" max="3" value="${dr.buf}" data-dr="buf" aria-label="Revision days"></div>
+ <div class="ctl"><div class="rowc"><span>Study order</span></div><div class="seg"><button data-ord="syl" class="${dr.ord==="syl"?"on":""}">📖 Syllabus order</button><button data-ord="weak" class="${dr.ord==="weak"?"on":""}">🎯 Weakest first</button></div></div></div>
+ <div class="h3">Preview</div><div class="card" style="margin:0" id="pv"></div>
+ <button class="cta" id="lock" style="margin-top:18px">🔒 Lock in this plan</button>
+ <button class="r" id="rst" style="margin:22px 0 0">Reset all progress</button></div>`;
+ updPrev()}
+function updPrev(){
+ var rem=TOT-topicsDone(),p=pl(rem,dr),el=$("#pv");if(!el)return;
+ var dl=$("#dl");if(dl)dl.firstChild.textContent=p.n===null?"–":Math.max(0,p.n);
+ if(p.n!==null&&p.n<0){el.innerHTML=`<div class="qs">That date has already passed. Pick a new exam date.</div>`;return}
+ var h=`<div style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap"><div><div class="big3">${p.T}</div><div class="sub">topics / day</div></div><div><div class="qt">≈ ${p.hrs.toFixed(1)} h</div><div class="sub">per day at ${dr.mpt} min/topic</div></div><div><div class="qt">${rem}</div><div class="sub">topics left</div></div></div>`;
+ if(p.hasE){
+  var cells="",N=Math.min(p.n,56);
+  for(var i=0;i<N;i++){var cl=i<p.need&&i<p.W?"go":i<p.W?"sl":"rv";cells+=`<i class="${cl}" style="--i:${i}"></i>`}
+  cells+=`<i class="ex" style="--i:${N}">🏁</i>`;
+  var fin=new Date(mid());fin.setDate(fin.getDate()+Math.max(0,p.need-1));
+  var ok=p.short===0,msg=ok?`✅ You’d finish by <b>${fd(fin)}</b>${p.slack>0?` — ${p.slack} day${p.slack===1?"":"s"} spare before revision`:" — right on schedule"}`:`⚠️ Short by <b>${p.short} topics</b>. Raise to <b>${Math.ceil(rem/p.W)}/day</b> (≈ ${(Math.ceil(rem/p.W)*dr.mpt/60).toFixed(1)} h) to make it.`;
+  h+=`<div class="tl">${cells}</div><div class="leg"><span style="--k:var(--gr)">needed days</span><span style="--k:#2ee59d44">spare days</span><span style="--k:var(--pu)">revision</span><span style="--k:var(--red)">exam</span></div><p style="margin:12px 0 0;font-size:14px">${msg}</p>`}
+ else h+=`<p style="margin:12px 0 0;font-size:14px;color:var(--mute)">${p.need} day${p.need===1?"":"s"} of work at this pace. Set your exam date to see if it fits.</p>`;
+ if(dr.mode==="sprint")h+=`<p class="sub" style="margin-top:8px">Sprint: each day’s quest comes from one subject, rotating through all six.</p>`;
+ el.innerHTML=h}
+/* ---------- stats ---------- */
+function statsPage(){
+ var td=topicsDone(),X=xp(),vals=D.map(function(s){return sp(s.c)});
+ var N=14,cs=[],mx=1,p=pl(TOT-td),T=cfg.set&&p.T?p.T:0;
+ for(var i=N-1;i>=0;i--){var x=new Date();x.setDate(x.getDate()-i);var c=lc(log[dk(x)]);cs.push([x,c]);mx=Math.max(mx,c)}
+ mx=Math.max(mx,T,1);
+ var bars=cs.map(function(a){return`<div class="col"><div class="bz" data-h="${Math.round(a[1]/mx*100)}"></div><small>${a[0].toLocaleDateString("en",{weekday:"narrow"})}</small></div>`}).join("");
+ var heat="";for(var j=34;j>=0;j--){var y=new Date();y.setDate(y.getDate()-j);var n=lc(log[dk(y)]),lv=!n?0:n<3?1:n<7?2:n<12?3:4;heat+=`<i class="l${lv}" style="--i:${34-j}" title="${fd(y)}: ${n}"></i>`}
+ var kp=[[Math.round(X),"total XP"],[lvl(),"level"],[td,"topics done"],[streak(),"day streak"],[bestDay(),"best day"],[foc,"focus min"]];
+ app.innerHTML=`<div class="view wrap"><h2 class="t">Stats</h2><div class="kp">${kp.map(function(k){return`<div><b data-cu="${k[0]}">0</b><small>${k[1]}</small></div>`}).join("")}</div>
+ <div class="h3">Subject radar</div><div class="card" style="margin:0"><svg class="rad" viewBox="0 0 300 290" id="rad"></svg></div>
+ <div class="h3">Last 14 days</div><div class="card" style="margin:0"><div class="bars" id="bars">${bars}${T?`<div class="tline" style="bottom:calc(${Math.round(T/mx*100)}% * .84 + 18px)"><em>target ${T}</em></div>`:""}</div></div>
+ <div class="h3">Study heatmap · 5 weeks</div><div class="card" style="margin:0"><div class="heat">${heat}</div></div>
+ <div class="h3">Badges · ${bd.length}/${BADGES.length}</div><div class="bdg">${BADGES.map(function(b){return`<div class="bd ${bd.indexOf(b[0])>=0?"on":""}"><span>${b[1]}</span><b>${b[2]}</b><small>${b[3]}</small></div>`}).join("")}</div></div>`;
+ fill();setTimeout(function(){$$(".bz").forEach(function(e){e.style.height=e.getAttribute("data-h")*.84+"%"})},80);
+ radar(vals)}
+function radar(vals){
+ var C=150,R=100,n=vals.length,s="",pt=function(i,f){var a=-Math.PI/2+i*2*Math.PI/n;return[C+R*f*Math.cos(a),145+R*f*Math.sin(a)]};
+ [.25,.5,.75,1].forEach(function(f){s+=`<polygon points="${vals.map(function(v,i){return pt(i,f).join(",")}).join(" ")}" fill="none" stroke="#ffffff1c"/>`});
+ vals.forEach(function(v,i){var e=pt(i,1),l=pt(i,1.24);s+=`<line x1="${C}" y1="145" x2="${e[0]}" y2="${e[1]}" stroke="#ffffff14"/><text x="${l[0]}" y="${l[1]+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${COL[i]}">${SUBJ[i]}</text>`});
+ s+=`<polygon id="rp" points="" fill="#26c6ff33" stroke="#26c6ff" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 8px #26c6ff)"/>`+vals.map(function(v,i){return`<circle class="rd" r="5" fill="${COL[i]}" stroke="#000" stroke-width="2"/>`}).join("");
+ $("#rad").innerHTML=s;var poly=$("#rp"),dots=$$(".rd"),t0=performance.now();
+ (function f(t){var k=Math.min(1,(t-t0)/1100),e=1-Math.pow(1-k,3),ps=vals.map(function(v,i){return pt(i,Math.max(.03,v)*e)});
+  poly.setAttribute("points",ps.map(function(q){return q.join(",")}).join(" "));ps.forEach(function(q,i){dots[i].setAttribute("cx",q[0]);dots[i].setAttribute("cy",q[1])});if(k<1)requestAnimationFrame(f)})(t0)}
+/* ---------- focus timer ---------- */
+var pom={left:1500,iv:null};
+function pomUI(){var e=$("#pom");e.style.display=(pom.iv||pom.left<1500)?"flex":"none";$("#pomt").textContent="⏱ "+("0"+Math.floor(pom.left/60)).slice(-2)+":"+("0"+pom.left%60).slice(-2)}
+function pomStart(){if(pom.iv)return;pom.iv=setInterval(function(){pom.left--;if(pom.left<=0){clearInterval(pom.iv);pom.iv=null;pom.left=1500;foc+=25;touch();boom("#26c6ff");toast("Focus session done! +25 XP 🎯");setTab(location.hash.slice(1))}pomUI()},1000);pomUI()}
+function pomPause(){if(pom.iv){clearInterval(pom.iv);pom.iv=null}else if(pom.left<1500)pomStart();pomUI()}
+function pomStop(){if(pom.iv){clearInterval(pom.iv);pom.iv=null}pom.left=1500;pomUI()}
+/* ---------- events ---------- */
+app.addEventListener("click",function(e){
+ var tb=e.target.closest("[data-t]");
+ if(tb){var a=tb.getAttribute("data-t").split("|"),k=a[0],j=+a[1],on=setTopic(k,j);
+  if(cur&&cur.k===k){tb.classList.toggle("on",!!on);if(on)fxt(tb,"+10 XP",getComputedStyle(tb).getPropertyValue("--c"));cur.upd()}
+  else{home(true);setTab("")}return}
+ var m=e.target.closest("[data-mode]");
+ if(m){dr.mode=m.getAttribute("data-mode");$$(".mode").forEach(function(x){x.classList.toggle("on",x===m)});$$("[data-g]").forEach(function(g){g.classList.toggle("hide",g.getAttribute("data-g")!==dr.mode)});updPrev();return}
+ var o=e.target.closest("[data-ord]");
+ if(o){dr.ord=o.getAttribute("data-ord");$$("[data-ord]").forEach(function(x){x.classList.toggle("on",x===o)});return}
+ if(e.target.closest("#lock")){Object.assign(cfg,dr,{set:1});base=null;save();toast("Plan locked in. Go get that boss! ⚔️");location.hash="";if(!location.hash)route();window.scrollTo(0,0);return}
+ var rs=e.target.closest("#rst");
+ if(rs){if(rs.dataset.c){st={};days=[];log={};base=null;bd=[];foc=0;cfg.set=0;save();toast("Progress reset");planPage()}else{rs.dataset.c=1;rs.textContent="Tap again to confirm reset";setTimeout(function(){rs.dataset.c="";rs.textContent="Reset all progress"},3000)}return}
+ var b=e.target.closest("[data-go]");if(!b)return;var g=b.getAttribute("data-go");
+ if(g)location.hash=g;else{location.hash="";if(!location.hash)route()}window.scrollTo(0,0)});
+app.addEventListener("input",function(e){var r=e.target,f=r.getAttribute&&r.getAttribute("data-dr");
+ if(f){dr[f]=+r.value;var v=$("#v-"+f);if(v)v.textContent=r.value+(f==="hrs"?" h":f==="mpt"?" min":"");updPrev()}});
+app.addEventListener("change",function(e){if(e.target.id==="exam"){exam=e.target.value;base=null;save();updPrev()}});
+document.addEventListener("click",function(e){var a=e.target.closest("[data-act]");if(!a)return;var f=a.getAttribute("data-act");
+ if(f==="pomstart"){pomStart();toast("Focus mode on. Stay locked in ⏱")}if(f==="pompause")pomPause();if(f==="pomstop")pomStop()});
+app.addEventListener("pointermove",function(e){if(e.pointerType!=="mouse")return;var p=e.target.closest(".poster");if(!p)return;var r=p.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ p.style.setProperty("--ry",((x-.5)*14)+"deg");p.style.setProperty("--rx",((.5-y)*14)+"deg");p.style.setProperty("--gx",x*100+"%");p.style.setProperty("--gy",y*100+"%")});
+app.addEventListener("pointerout",function(e){var p=e.target.closest&&e.target.closest(".poster");if(p){p.style.setProperty("--rx","0deg");p.style.setProperty("--ry","0deg")}});
+window.addEventListener("hashchange",function(){route();window.scrollTo(0,0)});
+(function(){var c=$("#fx"),x=c.getContext&&c.getContext("2d");if(!x||matchMedia("(prefers-reduced-motion:reduce)").matches)return;var W,H,P=[];
+ function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener("resize",rs);
+ for(var i=0;i<44;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2,v:.15+Math.random()*.5,h:Math.random()<.5?"255,61,74":"38,198,255"});
+ (function f(){x.clearRect(0,0,W,H);P.forEach(function(p){p.y-=p.v;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fillStyle="rgba("+p.h+",.45)";x.fill()});requestAnimationFrame(f)})()})();
+badges();route();
 </script>
 </body>
 </html>
